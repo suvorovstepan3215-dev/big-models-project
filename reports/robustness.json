@@ -1,0 +1,392 @@
+{
+  "n_source_claims": 12,
+  "n_variants": 24,
+  "repeats_per_variant": 3,
+  "prediction_files": [
+    "data/robustness/predictions.jsonl",
+    "C:\\Users\\Stepan\\final-big-models-project\\data\\robustness\\predictions_repeat2.jsonl",
+    "C:\\Users\\Stepan\\final-big-models-project\\data\\robustness\\predictions_repeat3.jsonl"
+  ],
+  "metrics_vs_final": {
+    "n": 24,
+    "verdict_correct": 22,
+    "verdict_accuracy": 0.9166666666666666,
+    "macro_f1_present_gold_classes": 0.4782608695652174,
+    "per_class": {
+      "warranted": {
+        "tp": 22,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9166666666666666,
+        "recall": 1.0,
+        "f1": 0.9565217391304348
+      },
+      "overclaimed": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "contradicted": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "insufficient": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "evidence_micro": {
+      "tp": 53,
+      "fp": 6,
+      "fn": 9,
+      "precision": 0.8983050847457628,
+      "recall": 0.8548387096774194,
+      "f1": 0.8760330578512397,
+      "exact_set_matches": 11,
+      "exact_set_accuracy": 0.4583333333333333,
+      "mean_cited_blocks": 2.4583333333333335
+    },
+    "verdict_errors": [
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction_format",
+        "gold": "overclaimed",
+        "predicted": "warranted"
+      },
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction_paraphrase",
+        "gold": "overclaimed",
+        "predicted": "warranted"
+      }
+    ],
+    "evidence_misses": [
+      {
+        "instance_id": "ctbench_c02_mnist_taps_certified_format",
+        "missing": [],
+        "extra": [
+          "b00065"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c02_mnist_taps_certified_paraphrase",
+        "missing": [],
+        "extra": [
+          "b00065"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction_format",
+        "missing": [
+          "b00074"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction_paraphrase",
+        "missing": [
+          "b00074"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "ctbench_c04_mnist_adversarial_accuracy_format",
+        "missing": [],
+        "extra": [
+          "b00066",
+          "b00072",
+          "b00074"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c06_unstable_neuron_bounds_format",
+        "missing": [
+          "b00427"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "ctbench_c06_unstable_neuron_bounds_paraphrase",
+        "missing": [
+          "b00427"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "oodrobust_c01_shift_coverage_paraphrase",
+        "missing": [
+          "b00010"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "oodrobust_c03_average_robustness_drop_format",
+        "missing": [
+          "b00055"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "oodrobust_c03_average_robustness_drop_paraphrase",
+        "missing": [
+          "b00055"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "oodrobust_c04_gaussian_noise_drop_paraphrase",
+        "missing": [],
+        "extra": [
+          "b00059"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c05_ood_robustness_upper_limits_format",
+        "missing": [
+          "b00097"
+        ],
+        "extra": []
+      },
+      {
+        "instance_id": "oodrobust_c05_ood_robustness_upper_limits_paraphrase",
+        "missing": [
+          "b00097"
+        ],
+        "extra": []
+      }
+    ]
+  },
+  "repeat_stability": {
+    "verdict_stable": 24,
+    "verdict_stable_rate": 1.0,
+    "evidence_stable": 16,
+    "evidence_stable_rate": 0.6666666666666666,
+    "unstable_variants": [
+      {
+        "variant_instance_id": "ctbench_c04_mnist_adversarial_accuracy_format",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00066",
+            "b00072",
+            "b00074",
+            "b00089",
+            "b00095"
+          ],
+          [
+            "b00066",
+            "b00072",
+            "b00074",
+            "b00089",
+            "b00095"
+          ],
+          [
+            "b00089",
+            "b00095"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "ctbench_c06_unstable_neuron_bounds_paraphrase",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00425",
+            "b00426",
+            "b00428",
+            "b00429"
+          ],
+          [
+            "b00425",
+            "b00426",
+            "b00427",
+            "b00428",
+            "b00429"
+          ],
+          [
+            "b00425",
+            "b00426",
+            "b00427",
+            "b00428",
+            "b00429"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c01_shift_coverage_format",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00010",
+            "b00015"
+          ],
+          [
+            "b00015"
+          ],
+          [
+            "b00015"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c02_evaluation_scale_paraphrase",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00020"
+          ],
+          [
+            "b00010",
+            "b00020"
+          ],
+          [
+            "b00020"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c03_average_robustness_drop_format",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00022"
+          ],
+          [
+            "b00022"
+          ],
+          [
+            "b00022",
+            "b00055"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c03_average_robustness_drop_paraphrase",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00022"
+          ],
+          [
+            "b00022",
+            "b00055"
+          ],
+          [
+            "b00022",
+            "b00055"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c04_gaussian_noise_drop_format",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00019"
+          ],
+          [
+            "b00019"
+          ],
+          [
+            "b00019",
+            "b00059"
+          ]
+        ]
+      },
+      {
+        "variant_instance_id": "oodrobust_c04_gaussian_noise_drop_paraphrase",
+        "verdicts": [
+          "warranted",
+          "warranted",
+          "warranted"
+        ],
+        "evidence_sets": [
+          [
+            "b00019",
+            "b00059"
+          ],
+          [
+            "b00019"
+          ],
+          [
+            "b00019",
+            "b00059"
+          ]
+        ]
+      }
+    ]
+  },
+  "per_transformation": {
+    "claim_paraphrase": {
+      "n": 12,
+      "verdict_matches_final": 11,
+      "same_verdict_as_original_agent": 12,
+      "same_evidence_as_original_agent": 9,
+      "differences": [
+        {
+          "variant_instance_id": "ctbench_c03_relative_error_reduction_paraphrase",
+          "final_verdict": "overclaimed",
+          "variant_verdict": "warranted",
+          "variant_eids": [
+            "b00088",
+            "b00089"
+          ]
+        }
+      ]
+    },
+    "article_format": {
+      "n": 12,
+      "verdict_matches_final": 11,
+      "same_verdict_as_original_agent": 12,
+      "same_evidence_as_original_agent": 8,
+      "differences": [
+        {
+          "variant_instance_id": "ctbench_c03_relative_error_reduction_format",
+          "final_verdict": "overclaimed",
+          "variant_verdict": "warranted",
+          "variant_eids": [
+            "b00088",
+            "b00089"
+          ]
+        }
+      ]
+    }
+  }
+}

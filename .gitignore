@@ -1,0 +1,29 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Temporary download cache. The two selected, licensed source PDFs under
+# data/papers/source/ and their prepared structured text are version-controlled.
+data/source_pdfs/
+
+# Runtime outputs. The audit logs and run manifests under logs/ are part of the
+# evidence for the reported experiment and are committed; transient outputs are
+# reproducible from the commands in docs/DEEPSEEK_HARNESS.md.
+outputs/*.json
+outputs/*.jsonl
+*.partial
+
+# Local working directory
+.tmp/

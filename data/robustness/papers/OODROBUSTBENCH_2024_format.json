@@ -1,0 +1,4073 @@
+{
+ "paper_id": "OODROBUSTBENCH_2024",
+ "title": "OODRobustBench: a Benchmark and Large-Scale Analysis of Adversarial Robustness under Distribution Shift",
+ "source": {
+  "url": "https://proceedings.mlr.press/v235/li24bp.html",
+  "authors": [
+   "Lin Li",
+   "Yifei Wang",
+   "Chawin Sitawarin",
+   "Michael W. Spratling"
+  ],
+  "year": 2024,
+  "venue": "Proceedings of the 41st International Conference on Machine Learning, PMLR 235, 2024, pp. 28830-28869",
+  "pool_number": 4,
+  "pool_priority": "P1",
+  "pool_source_url": "https://docs.google.com/spreadsheets/d/1wZ6Q3-pDKXVAfmEyQ-QRANzLvHAuafJGuNlCPaq-bO4/edit?usp=sharing",
+  "license": "CC BY 4.0",
+  "license_url": "https://proceedings.mlr.press/pmlr-license-agreement.html"
+ },
+ "blocks": [
+  {
+   "bid": "b00001",
+   "kind": "heading",
+   "section": "OODRobustBench: a Benchmark and Large-Scale Analysis of",
+   "page": 1,
+   "text": "OODRobustBench: a Benchmark and Large-Scale Analysis of"
+  },
+  {
+   "bid": "b00002",
+   "kind": "heading",
+   "section": "Adversarial Robustness under Distribution Shift",
+   "page": 1,
+   "text": "Adversarial Robustness under Distribution Shift"
+  },
+  {
+   "bid": "b00003",
+   "kind": "text",
+   "section": "Adversarial Robustness under Distribution Shift",
+   "page": 1,
+   "text": "Lin Li 1 Yifei Wang 2 Chawin Sitawarin 3 Michael Spratling 1 4"
+  },
+  {
+   "bid": "b00004",
+   "kind": "heading",
+   "section": "Abstract",
+   "page": 1,
+   "text": "Abstract"
+  },
+  {
+   "bid": "b00005",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "is critical to the study of adversarial robustness since an unreliable evaluation can\noften give a false sense of robustness. However, we believe that even state-of-the-art\nevaluation benchmarks (like RobustBench Croce et al., 2021) suffer from a severe\nlimitation: they only consider ID generalization where test data comes from the same\ndistribution as the training data. Since distribution shifts are inevitable in the real\nworld, it is crucial to assess how adversarial robustness is affected when the test\ndistribution differs from the training one."
+  },
+  {
+   "bid": "b00006",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "Although OOD generalization has been extensively studied for clean accuracy (Hendrycks &\nDietterich, 2019; Taori et al., 2020; Miller et al., 2021; Baek et al., 2022; Zhao et\nal., 2022; Yang et al., 2022), there is little known about the OOD generalization of\nadversarial robustness. To fill this void, this paper presents for the first time, a\ncomprehensive benchmark, OODRobustBench, for assessing out-of-distribution adversarial\nrobustness. Furthermore, it reports results of a large-scale analysis of existing robust\nmodels performed using the new benchmark to answer the following questions:"
+  },
+  {
+   "bid": "b00007",
+   "kind": "heading",
+   "section": "1. How resilient are current adversarially robust models to distribution shift?",
+   "page": 1,
+   "text": "1. How resilient are current adversarially robust models to distribution shift?"
+  },
+  {
+   "bid": "b00008",
+   "kind": "heading",
+   "section": "2. Can we predict OOD robustness from ID robustness?",
+   "page": 1,
+   "text": "2. Can we predict OOD robustness from ID robustness?"
+  },
+  {
+   "bid": "b00009",
+   "kind": "heading",
+   "section": "3. How can we achieve OOD robustness?",
+   "page": 1,
+   "text": "3. How can we achieve OOD robustness?"
+  },
+  {
+   "bid": "b00010",
+   "kind": "text",
+   "section": "3. How can we achieve OOD robustness?",
+   "page": 1,
+   "text": "Existing works have made great progress in improving adversarial robustness, but\ntypically test their method only on data from the same distribution as the training\ndata, i.e. in-distribution (ID) testing. As a result, it is unclear how such robustness\ngeneralizes under input distribution shifts, i.e. out-of-distribution (OOD) testing. To\naddress this issue we propose a benchmark named OODRobustBench to comprehensively assess\nOOD adversarial robustness using 23 dataset-wise shifts (i.e. naturalistic shifts in\ninput distribution) and 6 threat-wise shifts (i.e., unforeseen adversarial threat\nmodels). OODRobustBench is used to assess 706 robust models using 60.7K adversarial\nevaluations. This large-scale analysis shows that: 1) adversarial robustness suffers\nfrom a severe OOD generalization issue; 2) ID robustness correlates strongly with OOD\nrobustness in a positive linear way. The latter enables the prediction of OOD robustness\nfrom ID robustness. We then predict and verify that existing methods are unlikely to\nachieve high OOD robustness. Novel methods are therefore required to achieve OOD\nrobustness beyond our prediction. To facilitate the development of these methods, we\ninvestigate a wide range of techniques and identify several promising directions. Code\nand models are available at: https://github.com/ OODRobustBench/OODRobustBench."
+  },
+  {
+   "bid": "b00011",
+   "kind": "heading",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "1. Introduction"
+  },
+  {
+   "bid": "b00012",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "Adversarial attack poses a serious threat to real-world machine learning models, and\nvarious approaches have been developed to defend against such attacks. Previous work\n(Athalye et al., 2018) has shown that adversarial evaluation"
+  },
+  {
+   "bid": "b00013",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "1Department of Informatics, King’s College London, UK 2MIT CSAIL, USA 3UC Berkeley, USA\n4University of Luxembourg, Luxembourg. Correspondence to: Lin Li <lin.3.li@kcl.ac.uk>."
+  },
+  {
+   "bid": "b00014",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "Proceedings of the 41 st International Conference on Machine Learning, Vienna, Austria.\nPMLR 235, 2024. Copyright 2024 by the author(s)."
+  },
+  {
+   "bid": "b00015",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "OODRobustBench is analogous and complementary to RobustBench which is used for assessing\nin-distribution adversarial robustness. It includes two categories of distribution\nshift: dataset shift and threat shift (see Figure 1). Dataset shift denotes test data\nthat has different characteristics from the training data due to varying conditions\nunder which the samples are collected: for images, these include but are not limited to\ncorruptions, background, and viewpoint. OODRobustBench contains 23 such dataset shifts\nand assesses adversarial robustness to such data using the attack seen by the model\nduring training. Threat shift denotes a variation between training and test adversarial\nthreat models. In other words, threat shift assesses a model’s robustness to unseen\nadversarial attacks applied to ID test data. OODRobustBench employs six different types\nof threat shifts. Adversarial robustness is evaluated for each type of shift to\ncomprehensively assess OOD robustness."
+  },
+  {
+   "bid": "b00016",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00017",
+   "kind": "caption",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "Figure 1. The construction of OODRobustBench (top) and the correlation between ID and OOD robustness under 4 types of",
+   "label": "Figure 1"
+  },
+  {
+   "bid": "b00018",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "distribution shift for CIFAR10 ℓ∞(bottom). Each marker represents a model and is\nannotated by its training set-up. The solid blue line is the fitted linear correlation.\nThe dashed gray line (y = x) represents perfect generalization where OOD robustness\nequals ID robustness. Deviation from the dashed line indicates robustness degradation\nunder the respective distribution shift."
+  },
+  {
+   "bid": "b00019",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• An abnormal catastrophic drop in robustness under noise shifts is observed in some\nmethods. For instance, under Gaussian noise shift, HAT (Rade & Moosavi-Dezfooli, 2022)\nsuffers from a severe drop of robustness by 46% whereas the average drop is 9%."
+  },
+  {
+   "bid": "b00020",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "With OODRobustBench, we analyze the OOD generalization behavior of 706 well-trained\nrobust models (a total of 60.7K adversarial evaluations). This model zoo covers a\ndiversity of architectures, robust training methods, data augmentation techniques and\ntraining set-ups to ensure the conclusions drawn from this assessment are general and\ncomprehensive. This large-scale analysis reveals that:"
+  },
+  {
+   "bid": "b00021",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• Adversarial training boosts the correlation between ID and OOD performance under\ncorruption shifts, and thus, improves the fidelity of using ID performance for model\nselection and OOD performance prediction."
+  },
+  {
+   "bid": "b00022",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• Adversarial robustness suffers from a severe OOD generalization issue. Robustness\ndegrades on average by 18%/31%/24% under distribution shifts for CI- FAR10 ℓ∞, CIFAR10\nℓ2 and ImageNet ℓ∞respectively."
+  },
+  {
+   "bid": "b00023",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• ℓp robustness correlates poorly with non-ℓp robustness. This suggests that non-ℓp\nrobustness cannot be predicted from ℓp robustness, and enhancing ℓp robustness does not\nnecessarily result in improved non-ℓp robustness."
+  },
+  {
+   "bid": "b00024",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• ID and OOD accuracy/robustness have a strong linear correlation under many shifts\n(visualized in Figure 1). This enables the prediction of OOD performance from ID\nperformance."
+  },
+  {
+   "bid": "b00025",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "The findings above are rigorously identified by a large-scale, systematic, analysis for\nthe first time. Furthermore, our analysis also offer several novel insights into the OOD\ngeneralization behavior of adversarial robustness:"
+  },
+  {
+   "bid": "b00026",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "Last, we investigate how to achieve OOD adversarial robustness. First, based on the\ndiscovered linear trend, we predict the best available OOD performance for the existing\nℓp-based robustness methodology and find that existing methods are unlikely to achieve\nhigh OOD adversarial robustness (e.g. the predicted upper bound of OOD robustness under\nthe dataset shifts is only 43% on ImageNet ℓ∞). Next, we examine a wide range of\ntechniques for achieving OOD adversarial robustness beyond the above prediction. Most of\nthese techniques, including training with extra data, data augmentation, advanced model\narchitectures, scalingup models and unsupervised representation learning, have"
+  },
+  {
+   "bid": "b00027",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "• The higher the ID robustness of the model, the more robustness degrades under\ndistribution shift. This suggests that while great progress has been made on improving\nID robustness, we only gain diminishing returns under distribution shift."
+  },
+  {
+   "bid": "b00028",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 3,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00029",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 3,
+   "text": "More related works are discussed in Appendix A."
+  },
+  {
+   "bid": "b00030",
+   "kind": "heading",
+   "section": "3. OOD Adversarial Robustness Benchmark",
+   "page": 3,
+   "text": "3. OOD Adversarial Robustness Benchmark"
+  },
+  {
+   "bid": "b00031",
+   "kind": "text",
+   "section": "3. OOD Adversarial Robustness Benchmark",
+   "page": 3,
+   "text": "limited or no benefit. However, we do identify several adversarial training methods (Dai\net al., 2022; Pang et al., 2020; Ding et al., 2020; Bai et al., 2023) that have the\npotential to exceed the prediction and produce higher OOD adversarial robustness."
+  },
+  {
+   "bid": "b00032",
+   "kind": "heading",
+   "section": "3.1. OODRobustBench",
+   "page": 3,
+   "text": "3.1. OODRobustBench"
+  },
+  {
+   "bid": "b00033",
+   "kind": "text",
+   "section": "3.1. OODRobustBench",
+   "page": 3,
+   "text": "Overall, this work reveals that most existing robust models including the\nstate-of-the-art ones are vulnerable to distribution shifts and demonstrates that the\nexisting approaches to improve ID robustness may be insufficient to achieve high OOD\nrobustness. To ensure safe deployment in the wild, we advocate for the assessment of OOD\nrobustness in future models and for the development of new approaches that can cope with\ndistribution shifts better and achieve OOD robustness beyond our prediction."
+  },
+  {
+   "bid": "b00034",
+   "kind": "heading",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "2. Related Works"
+  },
+  {
+   "bid": "b00035",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "OODRobustBench is designed to simulate the possible data distribution shifts that might\noccur in the wild and evaluate adversarial robustness in the face of them. It focuses on\ntwo types of distribution shifts: dataset shift and threat shift. Dataset shift, OODd,\ndenotes the distributional difference between training and test raw datasets. Threat\nshift, OODt, denotes the difference between training and evaluation threat models, a\nspecial type of distribution shift. The original test set drawn from the same\ndistribution as the training set is considered ID. The variant dataset with the same\nclasses yet where the distribution of the inputs differs is considered OOD."
+  },
+  {
+   "bid": "b00036",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Robustness under dataset shift. Early work (Sehwag et al., 2019) studied the\ngeneralization of robustness to novel classes that are unseen during training. On the\nother hand, our setup only considers the input distribution shift and not the unforeseen\nclasses. Recently, Sun et al. (2022b) studied the OOD generalization of certified\nrobustness under corruption shifts for a few state-of-the-art methods. In contrast, we\nfocus on empirical robustness instead of certified robustness. Alhamoud et al. (2023) is\nthe most relevant work. They studied the generalization of robustness from multiple\nsource domains to an unseen domain. Different from them, the models we examine are\ntrained on only one source domain, which is the most common set-up in the existing works\nof adversarial training (Croce et al., 2021). Moreover, we also cover much more diverse\ndistribution shifts, models and training methods than Sun et al. (2022b) and Alhamoud et\nal. (2023) so that the conclusion drawn in this work is more general and comprehensive."
+  },
+  {
+   "bid": "b00037",
+   "kind": "table",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Dataset | shift. | To | represent | diverse | data | distribution | in | the | wild, | OODRobustBench | includes | multiple | types | of | dataset | shifts | from | two | sources: | natural | and | corruption. | For | natural | shifts, | we | adopt | four | different | variant | datasets | per | source | dataset: | CIFAR10.1 | (Recht | et | al., | 2018), | CIFAR10.2 | (Lu | et | al., | 2020), | CINIC | (Darlow | et | al., | 2018), | and | CIFAR10- | R | (Hendrycks | et | al., | 2021a) | for | CIFAR10, | and | ImageNetv2 | (Recht | et | al., | 2019), | ImageNet-A | (Hendrycks | et | al., | 2021b), | ImageNet-R | (Hendrycks | et | al., | 2021a), | and | Object- | Net | (Barbu | et | al., | 2019) | for | ImageNet. | For | corruption | shifts, | we | adopt, | from | the | corruption | benchmarks | (Hendrycks | & | Dietterich, | 2019), | 15 | types | of | common | corruption | in | four | categories: | Noise | (gaussian, | impulse, | shot), | Blur | (motion, | defocus, | glass, | zoom), | Weather | (fog, | snow, | frost) | and | Digital | (brightness, | contrast, | elastic, | pixelate, | JPEG). | Each | corruption | has | five | levels | of | severity. | Overall, | the | dataset-shift | testbed | consists | of | 79 | (4 | + | 15 | × | 5) | subsets. | Appendix | B.1 | gives | the | details | of | the | above | datasets | and | data | processing."
+  },
+  {
+   "bid": "b00038",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Accuracy and robustness are evaluated on the ID and OOD dataset. To compute the overall\nperformance of OODd, we first average the result of natural and corruption shifts:"
+  },
+  {
+   "bid": "b00039",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Rc(f) = Ei∈{corruptions},j∈{severity}Ri,j(f) (1)"
+  },
+  {
+   "bid": "b00040",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Rn(f) = Ei∈{naturals}Ri(f) (2)"
+  },
+  {
+   "bid": "b00041",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "where R(·) returns accuracy or adversarial robustness and f denotes the model to be\nassessed. Next, we average the above two results to get the overall performance of the\ndataset shift as"
+  },
+  {
+   "bid": "b00042",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Rood(f) = (Rc(f) + Rn(f))/2 (3)"
+  },
+  {
+   "bid": "b00043",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "Robustness against unforeseen adversarial threat models. It was observed that naive\nadversarial training (Madry et al., 2018) with only one single ℓp threat model\ngeneralizes poorly to unforeseen ℓp threat models, e.g., higher perturbation bound\n(Stutz et al., 2020), different p-norm (Tramer & Boneh, 2019; Maini et al., 2020; Croce\n& Hein, 2022), or non-ℓp threat models including color transformation ReColor (Laidlaw &\nFeizi, 2019), spatial transformation StAdv (Xiao et al., 2018), LPIPS-bounded attacks\nPPGD and LPA (Laidlaw et al., 2021) and many others (Kaufmann et al., 2023). We\ncomplement the existing works by conducting a large-scale analysis on the unforeseen\nrobustness of ℓp robust models trained by varied methods and training set-ups. We are\nthus able to provide new insights into the generalization of robustness to unforeseen\nthreat models and identify effective yet previously unknown approaches to enhance\nunforeseen robustness."
+  },
+  {
+   "bid": "b00044",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 3,
+   "text": "To evaluate a model, OODRobustBench performs 80 (79 for OODd and 1 for ID) runs of\nadversarial evaluation. This makes computationally expensive attacks like AutoAttack\n(Croce & Hein, 2020) impractical to use. To balance efficiency and effectiveness, we use\nMM5 (Gao et al., 2022) for"
+  },
+  {
+   "bid": "b00045",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00046",
+   "kind": "caption",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "Table 1. Performance, evaluated with OODRobustBench, of state-of-the-art models trained on CIFAR10 to be robust to ℓ∞attacks. The top 3 results for each metric are highlighted in bold and/or underscore. Significant ranking discrepancies are indicated in red. The ”OOD” column presents the average of the robustness to OODd and OODt. The complete leaderboard, featuring a total of 396 models, is",
+   "label": "Table 1"
+  },
+  {
+   "bid": "b00047",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "available at https://oodrobustbench.github.io/."
+  },
+  {
+   "bid": "b00048",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "Method Model Accuracy (%) Robustness (%) Ranking"
+  },
+  {
+   "bid": "b00049",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "ID OODd ID OODd OODt OOD ID OOD"
+  },
+  {
+   "bid": "b00050",
+   "kind": "table",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "BDM | (Wang | et | al., | 2023) | WRN-70-16 | 93.2 | 76.0 | 70.7 | 44.4 | 35.8 | 40.1 | 1 | 2 | AS | (Bai | et | al., | 2023) | WRN-70-16 | + | ResNet-152 | 95.2 | 79.0 | 69.5 | 43.3 | 46.7 | 45.0 | 2 | 1 | DKL | (Cui | et | al., | 2023) | WRN-28-10 | 92.1 | 74.8 | 67.7 | 42.4 | 35.4 | 38.9 | 3 | 4 | BDM | (Wang | et | al., | 2023) | WRN-28-10 | 92.4 | 75.0 | 67.3 | 42.3 | 35.2 | 38.8 | 4 | 5 | FDA | (Rebuffi | et | al., | 2021) | WRN-70-16 | 92.2 | 74.8 | 66.7 | 42.6 | 33.6 | 38.1 | 5 | 9 | DDPM | (Gowal | et | al., | 2021b) | WRN-70-16 | 88.7 | 70.6 | 66.2 | 42.7 | 33.6 | 38.2 | 6 | 8 | Uncovering | (Gowal | et | al., | 2021a) | WRN-70-16 | 91.1 | 73.2 | 66.0 | 42.5 | 34.0 | 38.2 | 7 | 7 | RobustResNet | (Huang | et | al., | 2023a) | WRN-A4 | 91.5 | 73.8 | 65.8 | 41.7 | 33.3 | 37.5 | 8 | 12 | FDA | (Rebuffi | et | al., | 2021) | WRN-106-16 | 88.5 | 70.6 | 64.8 | 41.4 | 33.9 | 37.6 | 9 | 10 | DyART | (Xu | et | al., | 2022) | WRN-28-10 | 93.6 | 77.2 | 64.7 | 39.6 | 37.0 | 38.3 | 10 | 6 | PORT | (Sehwag | et | al., | 2022) | ResNet-152 | 87.2 | 69.2 | 62.7 | 40.7 | 32.3 | 36.5 | 17 | 15 | HAT | (Rade | & | Moosavi-Dezfooli, | 2022) | WRN-28-10 | 88.1 | 69.4 | 60.9 | 35.1 | 30.2 | 32.6 | 22 | 57 | AWP | (Wu | et | al., | 2020) | WRN-28-10 | 88.2 | 69.8 | 60.1 | 38.2 | 31.3 | 34.8 | 26 | 27 | RST | (Carmon | et | al., | 2019) | WRN-28-10 | 89.6 | 71.5 | 59.8 | 36.7 | 31.1 | 33.9 | 28 | 38 | MART | (Wang | et | al., | 2020) | WRN-28-10 | 87.5 | 70.2 | 56.7 | 35.5 | 32.6 | 34.0 | 52 | 35 | HE | (Pang | et | al., | 2020) | WRN-34-20 | 85.1 | 66.9 | 53.8 | 32.4 | 46.2 | 39.3 | 70 | 3 | FAT | (Zhang | et | al., | 2020) | WRN-34-10 | 84.5 | 65.9 | 53.6 | 32.9 | 31.8 | 32.4 | 71 | 59 | Overfitting | (Rice | et | al., | 2020) | WRN-34-20 | 85.3 | 66.4 | 53.5 | 32.0 | 27.8 | 29.9 | 72 | 89 | TRADES | (Zhang | et | al., | 2019) | WRN-34-10 | 84.9 | 66.5 | 52.6 | 31.6 | 26.5 | 29.1 | 76 | 99 | FBF | (Wong | et | al., | 2020) | PreActResNet-18 | 83.3 | 64.9 | 43.3 | 25.3 | 24.8 | 25.0 | 111 | 112"
+  },
+  {
+   "bid": "b00051",
+   "kind": "text",
+   "section": "2. Related Works",
+   "page": 4,
+   "text": "Criteria for robust models are described in Appendix C.1 and are the same as RobustBench\n(Croce et al., 2021)."
+  },
+  {
+   "bid": "b00052",
+   "kind": "heading",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "3.2. OOD Performance and Ranking"
+  },
+  {
+   "bid": "b00053",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "robustness evaluation. MM5 is approximately 32× faster than AutoAttack (Gao et al.,\n2022) while achieving similar results, as verified in Appendix B.2 alongside the results\nof evaluations using alternative attacks. The perturbation bound ϵ is 8/255 for CIFAR10\nℓ∞, 0.5 for CIFAR10 ℓ2 and 4/255 for ImageNet ℓ∞."
+  },
+  {
+   "bid": "b00054",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "The benchmark results for CIFAR10 ℓ∞, ℓ2 and ImageNet ℓ∞are in Tables 1, 4 and 5\nrespectively."
+  },
+  {
+   "bid": "b00055",
+   "kind": "table",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "Robustness | degrades | significantly | under | distribution | shift. | For | models | trained | to | be | robust | for | CIFAR10 | ℓ∞(Figure | 2), | CIFAR10 | ℓ2 | (Figure | 9) | and | ImageNet | ℓ∞(Figure | 10), | the | average | drop | in | robustness | (ID | adversarial | accuracy | - | OOD | adversarial | accuracy) | is | 18%/20%/27% | under | dataset | shift | and | 18%/42%/22% | under | threat | shift. | Robustness | degradation | is | much | severe | for | a | subset | of | shifts: | whereas | the | average | robustness | degradation | of | OODd | is | 18% | on | CI- | FAR10 | ℓ∞, | some | shifts | like | CIFAR10-R, | fog | and | contrast | degrade | by | 38%, | 30% | and | 32%, | respectively."
+  },
+  {
+   "bid": "b00056",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "Threat shift. OODRobustBench adopts six unforeseen attacks as in Laidlaw et al. (2021);\nDai et al. (2022) to simulate threat shifts. They are categorized into two groups, ℓp\nand non-ℓp, according to whether they are bounded by the ℓp norm or not. The ℓp shift\ngroup includes MM attacks with the same p-norm but larger ϵ and with different p-norm.\nThe non-ℓp shift group includes the imperceptible, PPGD and LPA, and perceptible,\nReColor and StAdv, attacks. The overall robustness under threat shift, OODt, is simply\nthe mean of these six unforeseen attacks. These attacks are selected because they cover\na wide range of different scenarios of threat shift and each of them is representative\nof its corresponding category (100+ cites). We are aware of alternative non-ℓp attacks\n(Kaufmann et al., 2023) but do not include them due to the constraint of computational\nresource."
+  },
+  {
+   "bid": "b00057",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "The higher the ID robustness of the model, the more robustness degrades under the\nshifts. For example, the top method in Table 1 degrades by 30% of robustness, while the\nbottom method degrades by only 18%. This suggests that while the great progress has been\nmade on improving ID robustness, we only gain diminishing returns under the distribution\nshifts. Besides, in Figure 2, the distribution of robustness degradation for most shifts\nspreads over a wide range, suggesting a large variation across individual models."
+  },
+  {
+   "bid": "b00058",
+   "kind": "table",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "We | follow | the | same | setting | as | Laidlaw | et | al. | (2021); | Dai | et | al. | (2022) | to | configure | the | above | attacks | since | this | has | been | well | tested | to | be | effective. | The | ℓp | attacks | use | ϵ | = | 12/255 | and | ϵ | = | 0.5 | for | ℓ∞and | ℓ2 | threats | on | CIFAR10 | ℓ∞, | ϵ | = | 8/255 | and | ϵ | = | 1 | for | ℓ∞and | ℓ2 | threats | on | CIFAR10 | ℓ2 | and | on | ImageNet | ℓ∞. | The | perturbation | bound | is | 0.5 | for | PPGD, | 0.5 | for | LPA, | 0.05 | for | StAdv | and | 0.06 | for | ReColor. | The | number | of | iterations | is | 40 | for | PPGD | and | LPA | regardless | of | dataset, | is | 100 | for | StAdv | and | ReColor | on | CIFAR10 | and | 200 | on | ImageNet."
+  },
+  {
+   "bid": "b00059",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 4,
+   "text": "Robustness degradation under noise shifts can be abnormally catastrophic (the outliers\nunder noise shifts in Figure 2). This issue is most severe on (Rade & Moosavi- Dezfooli,\n2022) whose robustness falls by 43%/46%/38% under impulse/Gaussian/shot noise, whereas\nthe average drop is 12%/9%/8% (discussed in Appendix E). A similar"
+  },
+  {
+   "bid": "b00060",
+   "kind": "text",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 5,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00061",
+   "kind": "caption",
+   "section": "3.2. OOD Performance and Ranking",
+   "page": 5,
+   "text": "Figure 2. Degradation of accuracy and robustness under various distribution shifts for CIFAR10 ℓ∞.",
+   "label": "Figure 2"
+  },
+  {
+   "bid": "b00062",
+   "kind": "heading",
+   "section": "4.1. Linear Trend under Dataset Shift",
+   "page": 5,
+   "text": "4.1. Linear Trend under Dataset Shift"
+  },
+  {
+   "bid": "b00063",
+   "kind": "text",
+   "section": "4.1. Linear Trend under Dataset Shift",
+   "page": 5,
+   "text": "yet milder drop is also observed on Debenedetti et al. (2023) and models trained with\nsome advanced data augmentations like AutoAugment (Cubuk et al., 2019)."
+  },
+  {
+   "bid": "b00064",
+   "kind": "table",
+   "section": "4.1. Linear Trend under Dataset Shift",
+   "page": 5,
+   "text": "Higher | ID | robustness | generally | implies | higher | OOD | robustness | but | not | always | (see | the | last | two | columns | of | Tables | 1, | 4 | and | 5). | For | example, | in | Table | 1, | the | ranking | of | Rade | & | Moosavi-Dezfooli | (2022) | drops | from | 22 | to | 57 | due | to | catastrophic | degradation, | while | the | ranking | of | Pang | et | al. | (2020) | jumps | from | 70 | to | 3 | due | to | its | superior | robustness | under | threat | shift | (analyzed | in | Section | 6.3)."
+  },
+  {
+   "bid": "b00065",
+   "kind": "text",
+   "section": "4.1. Linear Trend under Dataset Shift",
+   "page": 5,
+   "text": "This section studies how ID and OOD accuracy/robustness correlate under dataset shifts.\nWe fit a linear regression on four pairs of metrics (Acc-Acc, Rob-Rob, Acc-Rob, and\nRob-Acc) for each dataset shift and each training setup (CIFAR10 ℓ∞, CIFAR10 ℓ2 and\nImageNet ℓ∞). Taking Acc-Rob as an example, a linear model is fitted with ID accuracy as\nthe observed variable x and OOD adversarial robustness as the target variable y. The\nresult for each shift is given in Appendix H. Below are the major findings."
+  },
+  {
+   "bid": "b00066",
+   "kind": "heading",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "4. Linear Trend and OOD Prediction"
+  },
+  {
+   "bid": "b00067",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "ID accuracy (resp. robustness) strongly correlates with OOD accuracy (resp. robustness)\nin a linear relationship for most dataset shifts. In Figures 3, 11 and 12, the\nregression of Acc-Acc and Rob-Rob for most shifts achieve very high R2 (> 0.9), i.e.,\ntheir relationship can be well explained by a linear model. This suggests for these\nshifts ID performance is a good indication of OOD performance, and more importantly, OOD\nperformance can be reliably predicted by ID performance using the fitted linear model."
+  },
+  {
+   "bid": "b00068",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "It was previously observed that OOD accuracy is strongly correlated with ID accuracy\nunder many dataset shifts for Standardly-Trained (ST) models (Miller et al., 2021). This\nproperty is important since it enables the model selection and OOD performance\nprediction through ID performance. Nevertheless, it is unclear if such correlation still\nholds for adversarial robustness. This is particularly intriguing because accuracy and\nrobustness usually go in opposite directions: i.e. there is a trade-off between accuracy\nand robustness (Tsipras et al., 2019). Furthermore, the threat shifts as a scenario of\nOOD are unique to adversarial evaluation and were, thus, never explored in the previous\nstudies of accuracy trends. Surprisingly, we find that ID and OOD robustness also have a\nlinear correlation under many distribution shifts. It is even more surprising that the\ncorrelation for AT models is much stronger than that for ST models."
+  },
+  {
+   "bid": "b00069",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "Nevertheless, under some shifts, ID and OOD performance are only weakly correlated.\nNatural shifts like CIFAR10-R and ImageNet-A and corruption shifts like noise, fog and\ncontrast are observed to have relatively low R2 across varied training set-ups in\nFigures 3, 11 and 12. It can be seen from Figures 16 and 17 that the correlation for\nthese shifts becomes even weaker, and the gap of R2 between them and the others expands,\nas more inferior (relatively worse accuracy and/or robustness) models are excluded from\nthe regression. This suggests that the models violating the linear trend are mostly\nhigh-performance. Appendix F discusses how inferior models are identified and how they\ninfluence the correlation."
+  },
+  {
+   "bid": "b00070",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "The following result is based on a large-scale analysis including over 60K OOD\nevaluations of 706 models. 187 of these models were retrieved from RobustBench or other\npublished works so as to include current state-of-the-art methods, and the remaining\nmodels were trained by ourselves. These models are mainly trained in three set-ups:\nCIFAR10 ℓ∞, CIFAR10 ℓ2 and ImageNet ℓ∞. They cover a wide range of model architectures,\nmodel sizes, data augmentation methods, training and regularization techniques. More\ndetail is given in Appendix C.2."
+  },
+  {
+   "bid": "b00071",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 5,
+   "text": "AT models exhibit a stronger linear correlation between ID and OOD accuracy under most\ncorruption shifts on CI- FAR10 in Figures 3 and 11. The improvement is dramatic for\nparticular shifts. For example, R2 surges from nearly 0 (no linear correlation) for ST\nmodels to around 0.8 (evident linear correlation) for AT models with Gaussian and shot\nnoise data shifts. These results are contrary to the previ-"
+  },
+  {
+   "bid": "b00072",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00073",
+   "kind": "caption",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "Figure 3. R2 of regression between ID and OOD performance for Standardly-Trained (ST) and Adversarially-Trained (AT) models",
+   "label": "Figure 3"
+  },
+  {
+   "bid": "b00074",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "under various dataset shifts for CIFAR10 ℓ∞. Higher R2 implies stronger linear\ncorrelation. The results for ST models were copied from (Miller et al., 2021). Some\nresults of ST are missing (blank cells) because they were not reported in (Miller et\nal., 2021)."
+  },
+  {
+   "bid": "b00075",
+   "kind": "caption",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "Figure 4. R2 of regression between ID seen robustness and",
+   "label": "Figure 4"
+  },
+  {
+   "bid": "b00076",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "OOD unforeseen robustness, i.e., threat shift."
+  },
+  {
+   "bid": "b00077",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "LPA and StAdv robustness is low in Figure 4. Particularly, R2 is close to 0 for ℓ∞-LPA\nand ℓ∞-StAdv on CIFAR10 ℓ∞suggesting no correlation at all. As shown in Figures 28 to\n30, the increase in ID ℓp robustness leads to only slight or even no improvement on\nunforeseen robustness esp. for LPA and StAdv. Interestingly, despite poor correlation\nwith PPGD, LPA and StAdv, ID ℓp robustness is well correlated with ReColor unforeseen\nrobustness."
+  },
+  {
+   "bid": "b00078",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "ℓp robustness correlates strongly with ℓp robustness of different ϵ and p-norm. R2 of\ntheir regression is higher than 0.7 across all assessed set-ups in Figure 4 suggesting a\nconsistently strong linear correlation. The correlation between different ϵ of the same\np-norm is stronger than the correlation between different p-norm."
+  },
+  {
+   "bid": "b00079",
+   "kind": "text",
+   "section": "4. Linear Trend and OOD Prediction",
+   "page": 6,
+   "text": "ous finding on ST models (Miller et al., 2021). However, note that we measure linear\ncorrelation for the raw data, whereas (Miller et al., 2021) applies a nonlinear\ntransformation to the data to promote linearity. Overall, adversarial training boosts\nlinear correlation for corruption shifts, and hence, improves the faithfulness of using\nID performance for model selection and OOD performance prediction."
+  },
+  {
+   "bid": "b00080",
+   "kind": "heading",
+   "section": "4.3. Unsupervised OOD Robustness Prediction",
+   "page": 6,
+   "text": "4.3. Unsupervised OOD Robustness Prediction"
+  },
+  {
+   "bid": "b00081",
+   "kind": "text",
+   "section": "4.3. Unsupervised OOD Robustness Prediction",
+   "page": 6,
+   "text": "We attribute this to AT improving accuracy on the corrupted data (Kireev et al., 2022).\nIntuitively, ST models have less correlated corruption accuracy because corruption\nsignificantly impairs accuracy and such effect varies a lot among models. Compared to\nST, AT effectively mitigates the effect of corruption on accuracy, and hence, reduces\nthe divergence of corruption accuracy so that corruption accuracy is more correlated to\nID accuracy."
+  },
+  {
+   "bid": "b00082",
+   "kind": "text",
+   "section": "4.3. Unsupervised OOD Robustness Prediction",
+   "page": 6,
+   "text": "Last, we observe no evident correlation when ID and OOD metrics misalign, i.e., Acc-Rob\nand Rob-Acc for CIFAR10, but weak correlation for ImageNet ℓ∞as shown in Figure 13. This\nis due to the varied trade-off between accuracy and robustness of different models\n(discussed in details in Appendix F.1)"
+  },
+  {
+   "bid": "b00083",
+   "kind": "table",
+   "section": "4.3. Unsupervised OOD Robustness Prediction",
+   "page": 6,
+   "text": "The | linear | trends | discovered | above | enable | the | prediction | of | OOD | performance | only | if | labeled | OOD | data | is | available. | There | is | a | line | of | works | (Baek | et | al., | 2022; | Deng | & | Zheng, | 2021; | Garg | et | al., | 2021) | showing | that | OOD | accuracy | can | be | predicted | with | only | unlabeled | OOD | data. | We | study | here | if | OOD | adversarial | robustness | can | be | predicted, | similarly, | in | an | unsupervised | manner. | We | run | the | experiments | with | CIFAR-10 | ℓ∞models | for | CIFAR-10.1 | (Figure | 5) | and | Impulse | noise | (Figure | 14) | shifts | and | find | that | a | linear | trend | is | also | observed | in | the | agreement | between | the | predictions | of | any | pair | of | two | robust | models: | R2 | is | 0.99 | for | CIFAR-10.1 | shift | and | 0.95 | for | Impulse | noise | shift. | This | suggests | that | the | unsupervised | method | (Baek | et | al., | 2022) | is | also | effective | in | predicting | OOD | adversarial | robustness."
+  },
+  {
+   "bid": "b00084",
+   "kind": "heading",
+   "section": "4.2. Linear Trend under Threat Shift",
+   "page": 6,
+   "text": "4.2. Linear Trend under Threat Shift"
+  },
+  {
+   "bid": "b00085",
+   "kind": "heading",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 6,
+   "text": "5. Incompetence in OOD Generalization"
+  },
+  {
+   "bid": "b00086",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 6,
+   "text": "This section studies the relationship between seen and unforeseen robustness. Both seen\nand unforeseen robustness are computed using only ID data yet with different attacks.\nLinear regression is then conducted between seen robustness (x) and unforeseen\nrobustness (y). The result of regression for each threat shift is given in Appendix I.\nThe sensitivity of the regression results to the composition of the model zoo is\ndiscussed in Appendix F."
+  },
+  {
+   "bid": "b00087",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 6,
+   "text": "Based on the precise linear trend observed above for existing robust training methods,\nwe can predict the OOD performance of a model trained by such a method from its ID\nperformance using the fitted linear model. Furthermore, we can extrapolate from current\ntrends to predict the maximum OOD robustness that can be expected from a hypothetical\nfuture model that achieves perfect robustness on ID data (assuming the linear trend\ncontinues)."
+  },
+  {
+   "bid": "b00088",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 6,
+   "text": "slope × 100 + intercept. (4)"
+  },
+  {
+   "bid": "b00089",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 6,
+   "text": "ℓp robustness correlates poorly with non-ℓp robustness. R2 of the regression between ID\nℓp robustness and PPGD,"
+  },
+  {
+   "bid": "b00090",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00091",
+   "kind": "caption",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "Figure 6. The estimated upper limit of OOD robustness, and",
+   "label": "Figure 6"
+  },
+  {
+   "bid": "b00092",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "the slope, of OOD robustness from ID robustness under various distribution shifts for\nCIFAR10 ℓ∞. The estimated upper limit is capped by 100% as robustness can not surpass\n100%."
+  },
+  {
+   "bid": "b00093",
+   "kind": "caption",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "Figure 5. Correlation between ID and OOD prediction agree-",
+   "label": "Figure 5"
+  },
+  {
+   "bid": "b00094",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "ment on adversarial examples for CIFAR10 ℓ∞AT models. Each point represents the\nprediction agreement of two models."
+  },
+  {
+   "bid": "b00095",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "quantified by two metrics: OOD performance and effective performance. Effective\nperformance measures the extra resilience of a model under distribution shift when\ncompared to a group of models by adapting the metric of “Effective Robustness” (Taori et\nal., 2020):"
+  },
+  {
+   "bid": "b00096",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "R′(f) = Rood(f) −β(Rid(f)) (5)"
+  },
+  {
+   "bid": "b00097",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "This estimates the best OOD performance one can expect by fully exploiting existing\nrobust training techniques. Note that a wide range of models and techniques (Appendix\nC.2) are covered by our correlation analysis so their, as well as their variants’, OOD\nperformance should be (approximately) bounded by the predicted upper limit. The accuracy\nof the prediction depends on the R2 of the correlation."
+  },
+  {
+   "bid": "b00098",
+   "kind": "text",
+   "section": "5. Incompetence in OOD Generalization",
+   "page": 7,
+   "text": "where β(·) is a linear mapping from ID to OOD metric fitted on a group of models. We\nname this metric effective robustness (adversarial effective robustness) when Rid and\nRood are accuracy (robustness). A positive adversarial effective robustness means that f\nachieves adversarial robustness above what the linear trend predicts based on its ID\nperformance, i.e., f is advantageous over the fitted models on OOD generalization. Note\nthat higher adversarial effective robustness is not equivalent to higher OOD robustness\nsince the model may have a lower ID robustness. The specific set-ups and detailed\nresults of the following experiments are described in Appendix G."
+  },
+  {
+   "bid": "b00099",
+   "kind": "heading",
+   "section": "6.1. Data",
+   "page": 7,
+   "text": "6.1. Data"
+  },
+  {
+   "bid": "b00100",
+   "kind": "table",
+   "section": "6.1. Data",
+   "page": 7,
+   "text": "We | find | that | continuously | improving | ID | ℓp | robustness | following | existing | practice | is | unlikely | to | achieve | high | OOD | adversarial | robustness. | The | upper | limit | of | OOD | robustness | under | dataset | shift, | OODd, | is | 66%/71%/43% | for | CIFAR10 | ℓ∞(Figure | 6), | CIFAR10 | ℓ2 | (Figure | 15) | and | ImageNet | ℓ∞(Figure | 15) | respectively, | and | under | threat | shift | OODt | is | 52%/35%/52% | correspondingly. | Hence, | if | current | trends | continue, | the | resulting | models | are | likely | to | be | very | unreliable | in | real-world | applications. | The | vulnerability | of | models | is | most | evident | for | ImageNet | ℓ∞under | dataset | shift | and | for | CIFAR10 | ℓ2 | under | threat | shift. | The | expected | upper | limit | of | OOD | robustness | also | varies | greatly | among | individual | shifts | ranging | from | nearly | 0 | to | 100%."
+  },
+  {
+   "bid": "b00101",
+   "kind": "text",
+   "section": "6.1. Data",
+   "page": 7,
+   "text": "Training with extra data boosts both robustness and adversarial effective robustness\ncompared to training schemes without extra data (see Figure 7a). There is no clear\nadvantage to training with extra real data (Carmon et al., 2019) rather than synthetic\ndata (Gowal et al., 2021b) except for the adversarial effective robustness under threat\nshift which is improved more by real data."
+  },
+  {
+   "bid": "b00102",
+   "kind": "text",
+   "section": "6.1. Data",
+   "page": 7,
+   "text": "Advanced data augmentation improves robustness under both types of shifts and\nadversarial effective robustness under threat shift over the baseline augmentation\nRandomCrop (see Figure 7b). Nevertheless, advanced data augmentation methods other than\nTA (M¨uller & Hutter, 2021) degrade adversarial effective robustness under dataset\nshift."
+  },
+  {
+   "bid": "b00103",
+   "kind": "text",
+   "section": "6.1. Data",
+   "page": 7,
+   "text": "One of the accounts for this issue is that the existing methods have poor conversion\nrate to OOD robustness from ID robustness as shown by the slope of the linear trend in\nFigures 6 and 15. Taking an example of fog shift on ImageNet, the slope is roughly 0.1\nso improving 10% ID robustness can only lead to 1% improvement on fog robustness.\nBesides, the upper limit and conversion rate of robustness are observed to be much lower\nthan those of accuracy in Figure 15, suggesting the OOD generalization issue is more\nsevere for robustness. Overall, this issue calls for developing novel methods that can\nimprove OOD robustness beyond our prediction."
+  },
+  {
+   "bid": "b00104",
+   "kind": "heading",
+   "section": "6.2. Model",
+   "page": 7,
+   "text": "6.2. Model"
+  },
+  {
+   "bid": "b00105",
+   "kind": "heading",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 7,
+   "text": "6. Improving OOD Adversarial Robustness"
+  },
+  {
+   "bid": "b00106",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 7,
+   "text": "To inspire the design of methods that have OOD robustness exceeding the above\nprediction, this section investigates methods that have the potential to be effective\nfor boosting the OOD generalization of robustness. The effectiveness is"
+  },
+  {
+   "bid": "b00107",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 7,
+   "text": "Advanced model architecture greatly boosts robustness and adversarial effective\nrobustness under both types of shift over the baseline ResNet (He et al., 2016) (Figure\n7c). Among all tested architectures, ViT (Dosovitskiy et al., 2021) achieves the highest\nadversarial effective robustness."
+  },
+  {
+   "bid": "b00108",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00109",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "(a) Extra data (b) Data aug. (c) Model architecture (d) Model size"
+  },
+  {
+   "bid": "b00110",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "(e) VR (f) HE (g) MMA (h) AS"
+  },
+  {
+   "bid": "b00111",
+   "kind": "caption",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "Figure 7. The robustness (Rob.) and adversarial effective robustness (AER) of various robust techniques.",
+   "label": "Figure 7"
+  },
+  {
+   "bid": "b00112",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "remarkable OOD clean generalization under OODd shifts, they offer little or no\nadversarial robustness regardless of ID or OOD setting. It suggests that OOD\ngeneralization methods alone do not help OOD adversarial robustness unless combined with\nadversarial training."
+  },
+  {
+   "bid": "b00113",
+   "kind": "text",
+   "section": "6. Improving OOD Adversarial Robustness",
+   "page": 8,
+   "text": "Scaling model up improves robustness under both types of shift and adversarial effective\nrobustness under dataset shift, but dramatically impairs adversarial effective\nrobustness under threat shift (Figure 7d). The latter is because increasing model size\ngreatly improves ID robustness but not OOD robustness so that the real OOD robustness is\nmuch below the OOD robustness predicted by linear correlation."
+  },
+  {
+   "bid": "b00114",
+   "kind": "heading",
+   "section": "6.3. Adversarial Training",
+   "page": 8,
+   "text": "6.3. Adversarial Training"
+  },
+  {
+   "bid": "b00115",
+   "kind": "text",
+   "section": "6.3. Adversarial Training",
+   "page": 8,
+   "text": "To test the effect of combining adversarial training with OOD generalization method, we\nevaluate a recent attempt in this direction, MSD+REx (Ibrahim et al., 2023). This\napproach trains using the multi-attack defense MSD with various attacks and applies REx\n(Krueger et al., 2021) by treating different attacks as separate domains. Surprisingly,\nas shown in Table 2, this purpose-built solution impairs OOD adversarial robustness\nunder both dataset and threat shifts and offers no evident improvement in AER when\ncompared to supervised ℓp adversarial training."
+  },
+  {
+   "bid": "b00116",
+   "kind": "text",
+   "section": "6.3. Adversarial Training",
+   "page": 8,
+   "text": "VR (Dai et al., 2022), the state-of-the-art defense against unforeseen attacks, greatly\nboosts adversarial effective robustness under threat shifts in spite of inferior ID\nrobustness. Surprisingly, VR also clearly boosts adversarial effective robustness under\ndataset shift even though not designed for dealing with these shifts."
+  },
+  {
+   "bid": "b00117",
+   "kind": "text",
+   "section": "6.3. Adversarial Training",
+   "page": 8,
+   "text": "While these findings suggest that this specific implementation might be ineffective, the\ncombination of AT and OOD methods remains a promising direction. Future work should\nfocus on a more careful design for this integration. One potential strategy could be to\ntreat different groups of data, rather than attacks, as different domains like Huang et\nal. (2023b)."
+  },
+  {
+   "bid": "b00118",
+   "kind": "text",
+   "section": "6.3. Adversarial Training",
+   "page": 8,
+   "text": "Training methods HS (Pang et al., 2020), MMA (Ding et al., 2020) and AS (Bai et al.,\n2023) achieve an AER of 16.22%, 10.74% and 9.41%, respectively, under threat shift,\nwhich are much higher than the models trained with PGD. Importantly, in contrast to VR,\nthese methods also improve ID robustness resulting in a further boost on OOD robustness.\nThis makes them a potentially promising defense against multi-attack (Dai et al., 2023)."
+  },
+  {
+   "bid": "b00119",
+   "kind": "heading",
+   "section": "6.5. Unsupervised Representation Learning",
+   "page": 8,
+   "text": "6.5. Unsupervised Representation Learning"
+  },
+  {
+   "bid": "b00120",
+   "kind": "heading",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 8,
+   "text": "6.4. OOD Generalization Methods"
+  },
+  {
+   "bid": "b00121",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 8,
+   "text": "Unsupervised learning has been observed to train models that generalize to distribution\nshifts better than supervised learning (Shi et al., 2023; Shen et al., 2021). However,\nit is unclear whether or not unsupervised learning will benefit OOD adversarial\nrobustness. To test this we evaluated a"
+  },
+  {
+   "bid": "b00122",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 8,
+   "text": "Two leading methods, CARD-Deck (Diffenderfer et al., 2021) (ranked 1st) and PLAT (Kireev\net al., 2022), from the common corruptions leaderboard of RobustBench are evaluated\nusing our benchmark in Table 2. Despite the expected"
+  },
+  {
+   "bid": "b00123",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00124",
+   "kind": "caption",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Table 2. The performance of non-single-ℓp defense and OOD generalization methods under distribution shift on CIFAR10 ℓ∞. The AER of StAdv AT, PLAT and CARD-Deck is invalid (“-”) because of their (nearly) 0 ID/ODD robustness.",
+   "label": "Table 2"
+  },
+  {
+   "bid": "b00125",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Defense Method Model ID OODd OODt"
+  },
+  {
+   "bid": "b00126",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Acc. Rob. Acc. Rob. ER AER non-ℓp ℓp Avg."
+  },
+  {
+   "bid": "b00127",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Supervised ℓp defense PGD ℓp AT ResNet18 83.4 49.4 64.6 30.2 -1.1 0.2 19.1 45.5 27.9"
+  },
+  {
+   "bid": "b00128",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Self-supervised ℓp defense ACL ResNet18 82.3 49.4 64.2 30.1 -0.6 0.1 20.2 45.1 28.5"
+  },
+  {
+   "bid": "b00129",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "non-ℓp attack defense"
+  },
+  {
+   "bid": "b00130",
+   "kind": "table",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "ReColor | AT | ResNet50 | 93.4 | 8.5 | 78.0 | 3.4 | 2.8 | 2.6 | 16.4 | 18.1 | 17.0 | StAdv | AT | ResNet50 | 86.2 | 0.1 | 66.8 | 0.0 | -1.6 | - | 9.5 | 3.4 | 7.4 | PAT-Alexnet | ResNet50 | 71.6 | 28.6 | 57.1 | 16.8 | 2.3 | 1.6 | 48.4 | 33.1 | 43.3 | PAT-Self | ResNet50 | 82.4 | 30.4 | 66.3 | 16.8 | 1.4 | 0.3 | 32.1 | 36.6 | 33.6"
+  },
+  {
+   "bid": "b00131",
+   "kind": "table",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Unforeseen | attack | defense | VR | ResNet18 | 72.9 | 48.9 | 56.4 | 31.4 | 0.5 | 1.7 | 24.8 | 43.3 | 31.0 | PAT+VR | ResNet50 | 72.5 | 29.4 | 56.8 | 17.4 | 1.3 | 1.7 | 55.0 | 33.6 | 47.8"
+  },
+  {
+   "bid": "b00132",
+   "kind": "table",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Composite | attack | defense | GAT-f | ResNet50 | 82.3 | 38.7 | 66.2 | 22.2 | 1.4 | -0.2 | 14.8 | 17.0 | 15.5 | GAT-fs | ResNet50 | 82.1 | 41.9 | 65.7 | 24.8 | 1.2 | 0.1 | 17.2 | 18.3 | 17.5"
+  },
+  {
+   "bid": "b00133",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Multi-attack defense"
+  },
+  {
+   "bid": "b00134",
+   "kind": "table",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "MAAT-Average | ResNet50 | 86.8 | 39.9 | 70.7 | 22.4 | 1.7 | -0.8 | 25.0 | 41.7 | 30.5 | MAAT-Max | ResNet50 | 84.0 | 25.6 | 68.1 | 13.1 | 1.8 | 0.0 | 30.2 | 29.8 | 30.0 | MAAT-Random | ResNet50 | 85.2 | 22.1 | 67.7 | 10.5 | 0.2 | 0.0 | 12.7 | 31.0 | 18.8"
+  },
+  {
+   "bid": "b00135",
+   "kind": "table",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "OOD | generalization | method | PLAT | ResNet18 | 94.7 | 0.1 | 80.3 | 0.0 | 4.0 | - | 0.0 | 0.0 | 0.0 | CARD-Deck | WRN-18-2 | 96.5 | 1.0 | 83.5 | 0.5 | 5.4 | - | 0.0 | 0.0 | 0.0"
+  },
+  {
+   "bid": "b00136",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "Multi-attack + OOD defense MSD+REx ResNet18 78.0 43.3 59.9 26.2 -0.7 0.5 19.0 40.4 26.1"
+  },
+  {
+   "bid": "b00137",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "encountered during their training, making them no longer unforeseen. This highlights the\ndifficulty in benchmarking unforeseen robustness across different types of defenses."
+  },
+  {
+   "bid": "b00138",
+   "kind": "text",
+   "section": "6.4. OOD Generalization Methods",
+   "page": 9,
+   "text": "model trained by Adversarial Contrastive Learning (ACL) (Jiang et al., 2020) which\ncombines self-supervised contrastive learning with adversarial training. The effective\nrobustness under dataset shift is 0.1% (Table 2), suggesting only marginal benefit in\nimproving OOD robustness."
+  },
+  {
+   "bid": "b00139",
+   "kind": "heading",
+   "section": "6.7. Summary",
+   "page": 9,
+   "text": "6.7. Summary"
+  },
+  {
+   "bid": "b00140",
+   "kind": "heading",
+   "section": "6.6. Non-single-ℓp Defenses",
+   "page": 9,
+   "text": "6.6. Non-single-ℓp Defenses"
+  },
+  {
+   "bid": "b00141",
+   "kind": "text",
+   "section": "6.6. Non-single-ℓp Defenses",
+   "page": 9,
+   "text": "The evaluated techniques, except for some AT methods (Section 6.3), achieve relatively\nlimited or even no adversarial effective robustness. This suggests that applying them is\nunlikely to significantly change the linear trend in Section 4 and thus the predicted\nupper limit of OOD robustness (Section 5). In contrast, the methods identified in\nSection 6.3 show the promise in achieving OOD performance beyond our prediction. Another\npromising direction is to combine OOD generalization methods with adversarial training."
+  },
+  {
+   "bid": "b00142",
+   "kind": "heading",
+   "section": "7. Conclusions",
+   "page": 9,
+   "text": "7. Conclusions"
+  },
+  {
+   "bid": "b00143",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 9,
+   "text": "This section evaluates the OOD generalization capability of various defenses beyond the\nsupervised single-attack ℓp defense. We compared several specific methods, including AT\nwith the color-based attack ReColor (Laidlaw et al., 2021), the spatial attack StAdv\n(Laidlaw et al., 2021), and the LPIPS-bound attack PAT-Alexnet/Self (Laidlaw et al.,\n2021). Additionally, we examined composite attacks defense (e.g., color plus ℓp)\nGAT-f/fs (Hsiung et al., 2023) and multiple attacks adversarial training (MAAT) (Tramer\n& Boneh, 2019; Maini et al., 2020) involving ℓ2, ℓ∞, StAdv, and ReColor. MAAT has three\nvariants: ”Average” optimizes the average loss across all attacks, ”Max” optimizes the\nmaximum loss across all attacks, and ”Random” selects a random attack at each training\niteration."
+  },
+  {
+   "bid": "b00144",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 9,
+   "text": "Unfortunately, none of these defenses achieve high OODd ER and AER in Table 2,\nindicating that they are not significantly better than the supervised single-attack ℓp\nAT at handling OOD dataset distribution shifts. This reinforces our conclusion that\nachieving OOD adversarial robustness is challenging with existing methods and\nunderscores the need to develop new approaches that effectively address distribution\nshifts."
+  },
+  {
+   "bid": "b00145",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 9,
+   "text": "This work proposes a new benchmark to assess OOD adversarial robustness, provides many\ninsights into the generalization of existing robust models under distribution shift and\nidentifies several robust interventions beneficial to OOD generalization. We have\nanalyzed the OOD robustness of hundreds of diverse models to ensure that we obtain\ngenerally applicable insights. As we focus on general trends, our analysis does not\nprovide a detailed investigation into individual methods or explain the observed\noutliers such as the catastrophic robustness degradation. However, OODRobust- Bench\nprovides a tool for performing such more detailed investigations in the future. It also\nprovides a means of measuring progress towards models that are more robust in real-world\nconditions and will, hopefully, spur the future development of such models."
+  },
+  {
+   "bid": "b00146",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 9,
+   "text": "While MAAT and PAT show substantial improvements over ℓp AT in terms of robustness\nagainst non-ℓp attacks, this is partly because some of the non-ℓp attacks used were\nalready"
+  },
+  {
+   "bid": "b00147",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00148",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Acknowledgment"
+  },
+  {
+   "bid": "b00149",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "large-scale bias-controlled dataset for pushing the limits of object recognition models.\nIn Advances in Neural Information Processing Systems, 2019."
+  },
+  {
+   "bid": "b00150",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Carmon, Y., Raghunathan, A., Schmidt, L., Duchi, J. C., and"
+  },
+  {
+   "bid": "b00151",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Liang, P. S. Unlabeled Data Improves Adversarial Robustness. In Advances in Neural\nInformation Processing Systems, 2019."
+  },
+  {
+   "bid": "b00152",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Croce, F. and Hein, M. Reliable Evaluation of Adversarial"
+  },
+  {
+   "bid": "b00153",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Robustness with an Ensemble of Diverse Parameter-free Attacks. In Proceedings of the\n37th International Conference on Machine Learning, 2020."
+  },
+  {
+   "bid": "b00154",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Croce, F. and Hein, M. Adversarial robustness against mul-"
+  },
+  {
+   "bid": "b00155",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "tiple and single l p-threat models via quick fine-tuning of robust classifiers. In\nInternational Conference on Machine Learning, pp. 4436–4454. PMLR, 2022."
+  },
+  {
+   "bid": "b00156",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "The authors acknowledge the use of the research computing facility at King’s College\nLondon, King’s Computational Research, Engineering and Technology Environment (CRE-\nATE). Lin Li was funded by the King’s - China Scholarship Council (K-CSC). Yifei Wang\nwas supported by Office of Naval Research under grant N00014-20-1-2023 (MURI ML- SCOPE),\nNSF AI Institute TILOS (NSF CCF-2112665), and NSF award 2134108. Chawin was supported in\npart by funds provided by the National Science Foundation (under grant 2229876), the\nKACST-UCB Center for Secure Computing, the Department of Homeland Security, IBM, the\nNoyce Foundation, Google, Open Philanthropy, and the Center for AI Safety Compute\nCluster. Any opinions, findings, and conclusions or recommendations expressed in this\nmaterial are those of the author(s) and do not necessarily reflect the views of the\nsponsors."
+  },
+  {
+   "bid": "b00157",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Croce, F., Andriushchenko, M., Sehwag, V., Debenedetti,"
+  },
+  {
+   "bid": "b00158",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Impact Statement"
+  },
+  {
+   "bid": "b00159",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "E., Flammarion, N., Chiang, M., Mittal, P., and Hein, M. RobustBench: a standardized\nadversarial robustness benchmark. In Thirty-fifth Conference on Neural Information\nProcessing Systems Datasets and Benchmarks Track (Round 2), October 2021."
+  },
+  {
+   "bid": "b00160",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "This paper presents work whose goal is to advance the field of adversarial machine\nlearning. There are many potential societal consequences of our work, none of which we\nfeel are negative and must be specifically highlighted here."
+  },
+  {
+   "bid": "b00161",
+   "kind": "text",
+   "section": "7. Conclusions",
+   "page": 10,
+   "text": "Croce, F., Gowal, S., Brunner, T., Shelhamer, E., Hein, M.,"
+  },
+  {
+   "bid": "b00162",
+   "kind": "heading",
+   "section": "References",
+   "page": 10,
+   "text": "References"
+  },
+  {
+   "bid": "b00163",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Alhamoud, K., Hammoud, H. A. A. K., Alfarra, M., and"
+  },
+  {
+   "bid": "b00164",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "and Cemgil, T. Evaluating the adversarial robustness of adaptive test-time defenses. In\nInternational Conference on Machine Learning, pp. 4421–4435. PMLR, 2022."
+  },
+  {
+   "bid": "b00165",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Cubuk, E. D., Zoph, B., Mane, D., Vasudevan, V., and Le,"
+  },
+  {
+   "bid": "b00166",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Ghanem, B. Generalizability of Adversarial Robustness Under Distribution Shifts.\nTransactions on Machine Learning Research, May 2023."
+  },
+  {
+   "bid": "b00167",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Athalye, A., Carlini, N., and Wagner, D. Obfuscated Gra-"
+  },
+  {
+   "bid": "b00168",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Q. V. AutoAugment: Learning Augmentation Strategies From Data. In 2019 IEEE/CVF\nConference on Computer Vision and Pattern Recognition (CVPR), June 2019."
+  },
+  {
+   "bid": "b00169",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Cui, J., Tian, Z., Zhong, Z., Qi, X., Yu, B., and Zhang,"
+  },
+  {
+   "bid": "b00170",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "dients Give a False Sense of Security: Circumventing Defenses to Adversarial Examples.\nIn Proceedings of the 35th International Conference on Machine Learning, July 2018."
+  },
+  {
+   "bid": "b00171",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "H. Decoupled Kullback-Leibler Divergence Loss, May 2023."
+  },
+  {
+   "bid": "b00172",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Augustin, M., Meinke, A., and Hein, M. Adversarial Robust-"
+  },
+  {
+   "bid": "b00173",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Dai, S., Mahloujifar, S., and Mittal, P. Formulating Robust-"
+  },
+  {
+   "bid": "b00174",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "ness Against Unforeseen Attacks. In Advances in Neural Information Processing Systems,\nDecember 2022."
+  },
+  {
+   "bid": "b00175",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "ness on In- and Out-Distribution Improves Explainability. In Proceedings of the European\nConference on Computer Vision (ECCV), 2020."
+  },
+  {
+   "bid": "b00176",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Dai, S., Mahloujifar, S., Xiang, C., Sehwag, V., Chen, P.-"
+  },
+  {
+   "bid": "b00177",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Baek, C., Jiang, Y., Raghunathan, A., and Kolter, J. Z."
+  },
+  {
+   "bid": "b00178",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Y., and Mittal, P. MultiRobustBench: Benchmarking"
+  },
+  {
+   "bid": "b00179",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Robustness Against Multiple Attacks. In International Conference on Machine Learning,\nMay 2023."
+  },
+  {
+   "bid": "b00180",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Darlow, L. N., Crowley, E. J., Antoniou, A., and Storkey,"
+  },
+  {
+   "bid": "b00181",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Agreement-on-the-line: Predicting the performance of neural networks under distribution\nshift. In Advances in Neural Information Processing Systems, volume 35, pp. 19274–19289,\n2022."
+  },
+  {
+   "bid": "b00182",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Bai, Y., Anderson, B. G., Kim, A., and Sojoudi, S. Improv-"
+  },
+  {
+   "bid": "b00183",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "A. J. CINIC-10 is not ImageNet or CIFAR-10, October 2018."
+  },
+  {
+   "bid": "b00184",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Debenedetti, E., Sehwag, V., and Mittal, P. A Light Recipe"
+  },
+  {
+   "bid": "b00185",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "ing the Accuracy-Robustness Trade-Off of Classifiers via Adaptive Smoothing, May 2023."
+  },
+  {
+   "bid": "b00186",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Barbu, A., Mayo, D., Alverio, J., Luo, W., Wang, C., Gut-"
+  },
+  {
+   "bid": "b00187",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "to Train Robust Vision Transformers. In First IEEE Conference on Secure and Trustworthy\nMachine Learning, February 2023."
+  },
+  {
+   "bid": "b00188",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "freund, D., Tenenbaum, J., and Katz, B. ObjectNet: A"
+  },
+  {
+   "bid": "b00189",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00190",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Geirhos, R., Jacobsen, J.-H., Michaelis, C., Zemel, R., Bren-"
+  },
+  {
+   "bid": "b00191",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Deng, W. and Zheng, L. Are Labels Always Necessary"
+  },
+  {
+   "bid": "b00192",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "del, W., Bethge, M., and Wichmann, F. A. Shortcut learning in deep neural networks.\nNature Machine Intelligence, 2(11):665–73, 2020. doi: 10.1038/s42256-020-00257-z."
+  },
+  {
+   "bid": "b00193",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "for Classifier Accuracy Evaluation? In 2021 IEEE/CVF Conference on Computer Vision and\nPattern Recognition (CVPR), June 2021."
+  },
+  {
+   "bid": "b00194",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Diffenderfer, J., Bartoldson, B., Chaganti, S., Zhang, J.,"
+  },
+  {
+   "bid": "b00195",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Gowal, S., Qin, C., Uesato, J., Mann, T., and Kohli, P. Un-"
+  },
+  {
+   "bid": "b00196",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "covering the Limits of Adversarial Training against Norm- Bounded Adversarial Examples.\narXiv:2010.03593 [cs, stat], March 2021a."
+  },
+  {
+   "bid": "b00197",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "and Kailkhura, B. A Winning Hand: Compressing Deep Networks Can Improve\nOut-of-Distribution Robustness. In Advances in Neural Information Processing Systems,\n2021."
+  },
+  {
+   "bid": "b00198",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Gowal, S., Rebuffi, S.-A., Wiles, O., Stimberg, F., Calian,"
+  },
+  {
+   "bid": "b00199",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Ding, G. W., Sharma, Y., Lui, K. Y. C., and Huang, R."
+  },
+  {
+   "bid": "b00200",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "D., and Mann, T. Improving Robustness using Generated Data. In Thirty-Fifth Conference\non Neural Information Processing Systems, 2021b."
+  },
+  {
+   "bid": "b00201",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "MMA Training: Direct Input Space Margin Maximization through Adversarial Training. In\nInternational Conference on Learning Representations, 2020."
+  },
+  {
+   "bid": "b00202",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Guo, C., Rana, M., Cisse, M., and Maaten, L. v. d. Counter-"
+  },
+  {
+   "bid": "b00203",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Dong, Y., Fu, Q.-A., Yang, X., Pang, T., Su, H., Xiao, Z.,"
+  },
+  {
+   "bid": "b00204",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "ing Adversarial Images using Input Transformations. In International Conference on\nLearning Representations, 2018."
+  },
+  {
+   "bid": "b00205",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "and Zhu, J. Benchmarking Adversarial Robustness on Image Classification. In Proceedings\nof the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 2020."
+  },
+  {
+   "bid": "b00206",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "He, K., Zhang, X., Ren, S., and Sun, J. Deep Residual Learn-"
+  },
+  {
+   "bid": "b00207",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Dong, Y., Ruan, S., Su, H., Kang, C., Wei, X., and Zhu, J."
+  },
+  {
+   "bid": "b00208",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "ing for Image Recognition. In 2016 IEEE Conference on Computer Vision and Pattern\nRecognition (CVPR), June 2016."
+  },
+  {
+   "bid": "b00209",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "ViewFool: Evaluating the Robustness of Visual Recognition to Adversarial Viewpoints. In\nAdvances in Neural Information Processing Systems, December 2022."
+  },
+  {
+   "bid": "b00210",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hendrycks, D. and Dietterich, T. Benchmarking Neural"
+  },
+  {
+   "bid": "b00211",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn,"
+  },
+  {
+   "bid": "b00212",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Network Robustness to Common Corruptions and Perturbations. In International Conference\non Learning Representations, 2019."
+  },
+  {
+   "bid": "b00213",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hendrycks, D., Basart, S., Mu, N., Kadavath, S., Wang, F.,"
+  },
+  {
+   "bid": "b00214",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "D., Zhai, X., Unterthiner, T., Dehghani, M., Minderer, M., Heigold, G., Gelly, S.,\nUszkoreit, J., and Houlsby, N. An Image is Worth 16x16 Words: Transformers for Image\nRecognition at Scale. In International Conference on Learning Representations, 2021."
+  },
+  {
+   "bid": "b00215",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Engstrom, L., Ilyas, A., Salman, H., Santurkar, S.,"
+  },
+  {
+   "bid": "b00216",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Dorundo, E., Desai, R., Zhu, T., Parajuli, S., Guo, M., Song, D., Steinhardt, J., and\nGilmer, J. The Many Faces of Robustness: A Critical Analysis of Out-of-Distribution\nGeneralization. In International Conference on Computer Vision, 2021a."
+  },
+  {
+   "bid": "b00217",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "and Tsipras, D. Robustness (python library), 2019. URL https://github.com/MadryLab/\nrobustness."
+  },
+  {
+   "bid": "b00218",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hendrycks, D., Zhao, K., Basart, S., Steinhardt, J., and"
+  },
+  {
+   "bid": "b00219",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Ford, N., Gilmer, J., Carlini, N., and Cubuk, D. Adversarial"
+  },
+  {
+   "bid": "b00220",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "examples are a natural consequence of test error in noise. 2019. doi:\n10.48550/arXiv.1901.10513."
+  },
+  {
+   "bid": "b00221",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Song, D. Natural Adversarial Examples. In Proceedings of the IEEE/CVF Conference on\nComputer Vision and Pattern Recognition, 2021b."
+  },
+  {
+   "bid": "b00222",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Gao, R., Wang, J., Zhou, K., Liu, F., Xie, B., Niu, G.,"
+  },
+  {
+   "bid": "b00223",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hsiung, L., Tsai, Y.-Y., Chen, P.-Y., and Ho, T.-Y. Towards"
+  },
+  {
+   "bid": "b00224",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Han, B., and Cheng, J. Fast and Reliable Evaluation of Adversarial Robustness with\nMinimum-Margin Attack. In Proceedings of the 39th International Conference on Machine\nLearning, June 2022."
+  },
+  {
+   "bid": "b00225",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Compositional Adversarial Robustness: Generalizing Adversarial Training to Composite\nSemantic Perturbations. In IEEE Conference on Computer Vision and Pattern Recognition\n(CVPR), 2023."
+  },
+  {
+   "bid": "b00226",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Garg, S., Balakrishnan, S., Lipton, Z. C., Neyshabur, B.,"
+  },
+  {
+   "bid": "b00227",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hu, J., Shen, L., and Sun, G. Squeeze-and-Excitation Net-"
+  },
+  {
+   "bid": "b00228",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "and Sedghi, H. Leveraging unlabeled data to predict out-of-distribution performance.\nOctober 2021."
+  },
+  {
+   "bid": "b00229",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "works. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,\n2018."
+  },
+  {
+   "bid": "b00230",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Geirhos, R., Rubisch, P., Michaelis, C., Bethge, M., Wich-"
+  },
+  {
+   "bid": "b00231",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Huang, G., Liu, Z., Van Der Maaten, L., and Weinberger,"
+  },
+  {
+   "bid": "b00232",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "mann, F. A., and Brendel, W. ImageNet-trained CNNs are biased towards texture;\nincreasing shape bias improves accuracy and robustness. In International Conference on\nLearning Representations, 2019."
+  },
+  {
+   "bid": "b00233",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "K. Q. Densely Connected Convolutional Networks. In 2017 IEEE Conference on Computer\nVision and Pattern Recognition (CVPR), July 2017."
+  },
+  {
+   "bid": "b00234",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00235",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Huang, S., Lu, Z., Deb, K., and Boddeti, V. N. Revisit-"
+  },
+  {
+   "bid": "b00236",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Li, L., Qiu, J., and Spratling, M. AROID: Improving Ad-"
+  },
+  {
+   "bid": "b00237",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "versarial Robustness through Online Instance-wise Data Augmentation, June 2023."
+  },
+  {
+   "bid": "b00238",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "ing Residual Networks for Adversarial Robustness. In Proceedings of the IEEE/CVF\nConference on Computer Vision and Pattern Recognition, 2023a."
+  },
+  {
+   "bid": "b00239",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Liu, C., Dong, Y., Xiang, W., Yang, X., Su, H., Zhu, J., Chen,"
+  },
+  {
+   "bid": "b00240",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Y., He, Y., Xue, H., and Zheng, S. A Comprehensive"
+  },
+  {
+   "bid": "b00241",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Huang, Z., Zhu, M., Xia, X., Shen, L., Yu, J., Gong, C.,"
+  },
+  {
+   "bid": "b00242",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Study on Robustness of Image Classification Models: Benchmarking and Rethinking,\nFebruary 2023."
+  },
+  {
+   "bid": "b00243",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Lu, S., Nott, B., Olson, A., Todeschini, A., Vahabi, H.,"
+  },
+  {
+   "bid": "b00244",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Han, B., Du, B., and Liu, T. Robust generalization against photon-limited corruptions\nvia worst-case sharpness minimization. In Proceedings of the IEEE/CVF Conference on\nComputer Vision and Pattern Recognition, pp. 16175– 16185, 2023b."
+  },
+  {
+   "bid": "b00245",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Ibrahim, A., Guille-Escuret, C., Mitliagkas, I., Rish,"
+  },
+  {
+   "bid": "b00246",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Carmon, Y., and Schmidt, L. Harder or Different?A Closer Look at Distribution Shift in\nDataset Reproduction. In ICML 2020 Workshop on Uncertainty and Ro- bustness in Deep\nLearning, 2020."
+  },
+  {
+   "bid": "b00247",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "I., Krueger, D., and Bashivan, P. Towards Out-of- Distribution Adversarial Robustness,\nFebruary 2023."
+  },
+  {
+   "bid": "b00248",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Madry, A., Makelov, A., Schmidt, L., Tsipras, D., and"
+  },
+  {
+   "bid": "b00249",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Jiang, Z., Chen, T., Chen, T., and Wang, Z. Robust Pre-"
+  },
+  {
+   "bid": "b00250",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Vladu, A. Towards Deep Learning Models Resistant to Adversarial Attacks. In\nInternational Conference on Learning Representations, 2018."
+  },
+  {
+   "bid": "b00251",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Training by Adversarial Contrastive Learning. In Advances in Neural Information\nProcessing Systems, 2020."
+  },
+  {
+   "bid": "b00252",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Maini, P., Wong, E., and Kolter, Z. Adversarial Robust-"
+  },
+  {
+   "bid": "b00253",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Kaufmann, M., Kang, D., Sun, Y., Basart, S., Yin, X.,"
+  },
+  {
+   "bid": "b00254",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "ness Against the Union of Multiple Perturbation Models. In Proceedings of the 37th\nInternational Conference on Machine Learning, November 2020."
+  },
+  {
+   "bid": "b00255",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Mazeika, M., Arora, A., Dziedzic, A., Boenisch, F., Brown, T., Steinhardt, J., and\nHendrycks, D. Testing Robustness Against Unforeseen Adversaries, July 2023."
+  },
+  {
+   "bid": "b00256",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Mao, X., Chen, Y., Li, X., Qi, G., Duan, R., Zhang, R., and"
+  },
+  {
+   "bid": "b00257",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Kireev, K., Andriushchenko, M., and Flammarion, N. On"
+  },
+  {
+   "bid": "b00258",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Xue, H. Easyrobust: A comprehensive and easy-to-use toolkit for robust computer vision,\n2022."
+  },
+  {
+   "bid": "b00259",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Miller, J. P., Taori, R., Raghunathan, A., Sagawa, S., Koh,"
+  },
+  {
+   "bid": "b00260",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "the effectiveness of adversarial training against common corruptions. In Proceedings of\nthe Thirty-Eighth Conference on Uncertainty in Artificial Intelligence, August 2022."
+  },
+  {
+   "bid": "b00261",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Krueger, D., Caballero, E., Jacobsen, J.-H., Zhang, A., Bi-"
+  },
+  {
+   "bid": "b00262",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "P. W., Shankar, V., Liang, P., Carmon, Y., and Schmidt, L. Accuracy on the Line: on the\nStrong Correlation Between Out-of-Distribution and In-Distribution Generalization. In\nProceedings of the 38th International Conference on Machine Learning, July 2021."
+  },
+  {
+   "bid": "b00263",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "M¨uller, S. G. and Hutter, F. TrivialAugment: Tuning-Free"
+  },
+  {
+   "bid": "b00264",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "nas, J., Zhang, D., Le Priol, R., and Courville, A. Outof-distribution generalization\nvia risk extrapolation (rex). In International Conference on Machine Learning, pp.\n5815–5826. PMLR, 2021."
+  },
+  {
+   "bid": "b00265",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Yet State-of-the-Art Data Augmentation. In Proceedings"
+  },
+  {
+   "bid": "b00266",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Laidlaw, C. and Feizi, S. Functional Adversarial Attacks."
+  },
+  {
+   "bid": "b00267",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "of the IEEE/CVF International Conference on Computer Vision, 2021."
+  },
+  {
+   "bid": "b00268",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "In Advances in Neural Information Processing Systems, 2019."
+  },
+  {
+   "bid": "b00269",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Pang, T., Yang, X., Dong, Y., Xu, K., Zhu, J., and Su, H."
+  },
+  {
+   "bid": "b00270",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Laidlaw, C., Singla, S., and Feizi, S. Perceptual Adversarial"
+  },
+  {
+   "bid": "b00271",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Boosting Adversarial Training with Hypersphere Embedding. In Advances in Neural\nInformation Processing Systems, 2020."
+  },
+  {
+   "bid": "b00272",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Robustness: Defense Against Unseen Threat Models. In International Conference on\nLearning Representations, January 2021."
+  },
+  {
+   "bid": "b00273",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Pang, T., Lin, M., Yang, X., Zhu, J., and Yan, S. Robustness"
+  },
+  {
+   "bid": "b00274",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Li, L. and Spratling, M. Improved Adversarial Training"
+  },
+  {
+   "bid": "b00275",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "and Accuracy Could Be Reconcilable by (Proper) Definition. In Proceedings of the 39th\nInternational Conference on Machine Learning, June 2022."
+  },
+  {
+   "bid": "b00276",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Through Adaptive Instance-wise Loss Smoothing, March 2023a."
+  },
+  {
+   "bid": "b00277",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Rade, R. and Moosavi-Dezfooli, S.-M. Reducing Exces-"
+  },
+  {
+   "bid": "b00278",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Li, L. and Spratling, M. Understanding and combating"
+  },
+  {
+   "bid": "b00279",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "robust overfitting via input loss landscape analysis and regularization. Pattern\nRecognition, April 2023b."
+  },
+  {
+   "bid": "b00280",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "sive Margin to Achieve a Better Accuracy vs. Robustness Trade-off. In International\nConference on Learning Representations, March 2022."
+  },
+  {
+   "bid": "b00281",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Rebuffi, S.-A., Gowal, S., Calian, D. A., Stimberg, F., Wiles,"
+  },
+  {
+   "bid": "b00282",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Li, L. and Spratling, M. W. Data augmentation alone can"
+  },
+  {
+   "bid": "b00283",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "O., and Mann, T. Fixing Data Augmentation to Improve Adversarial Robustness. Technical\nreport, October 2021."
+  },
+  {
+   "bid": "b00284",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "improve adversarial training. In International Conference on Learning Representations,\nFebruary 2023c."
+  },
+  {
+   "bid": "b00285",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00286",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Simonyan, K. and Zisserman, A. Very Deep Convolutional"
+  },
+  {
+   "bid": "b00287",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Recht, B., Roelofs, R., Schmidt, L., and Shankar, V."
+  },
+  {
+   "bid": "b00288",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Networks for Large-Scale Image Recognition. In International Conference on Learning\nRepresentations, 2015."
+  },
+  {
+   "bid": "b00289",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Do CIFAR-10 Classifiers Generalize to CIFAR-10? arXiv:1806.00451 [cs, stat], June 2018."
+  },
+  {
+   "bid": "b00290",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Singh, N. D., Croce, F., and Hein, M. Revisiting Adversar-"
+  },
+  {
+   "bid": "b00291",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Recht, B., Roelofs, R., Schmidt, L., and Shankar, V. Do Im-"
+  },
+  {
+   "bid": "b00292",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "ial Training for ImageNet: Architectures, Training and Generalization across Threat\nModels. 2023."
+  },
+  {
+   "bid": "b00293",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "ageNet Classifiers Generalize to ImageNet? In Proceedings of the 36th International\nConference on Machine Learning, 2019."
+  },
+  {
+   "bid": "b00294",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Stutz, D., Hein, M., and Schiele, B. Confidence-Calibrated"
+  },
+  {
+   "bid": "b00295",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Rice, L., Wong, E., and Kolter, J. Z. Overfitting in adver-"
+  },
+  {
+   "bid": "b00296",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Adversarial Training: Generalizing to Unseen Attacks. In International Conference on\nMachine Learning, 2020."
+  },
+  {
+   "bid": "b00297",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "sarially robust deep learning. In Proceedings of the 37th International Conference on\nMachine Learning, 2020."
+  },
+  {
+   "bid": "b00298",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sun, J., Mehra, A., Kailkhura, B., Chen, P.-Y., Hendrycks,"
+  },
+  {
+   "bid": "b00299",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Rony, J., Hafemann, L. G., Oliveira, L. S., Ben Ayed, I.,"
+  },
+  {
+   "bid": "b00300",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "D., Hamm, J., and Mao, Z. M. Certified adversarial defenses meet out-of-distribution\ncorruptions: Benchmarking robustness and simple baselines. In Proceedings of the\nEuropean Conference on Computer Vision, 2022a."
+  },
+  {
+   "bid": "b00301",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sun, J., Mehra, A., Kailkhura, B., Chen, P.-Y., Hendrycks,"
+  },
+  {
+   "bid": "b00302",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sabourin, R., and Granger, E. Decoupling Direction and Norm for Efficient Gradient-Based\nL2 Adversarial Attacks and Defenses. In 2019 IEEE/CVF Conference on Computer Vision and\nPattern Recognition (CVPR), June 2019."
+  },
+  {
+   "bid": "b00303",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Rusak, E., Schott, L., Zimmermann, R. S., Bitterwolf, J.,"
+  },
+  {
+   "bid": "b00304",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "D., Hamm, J., and Mao, Z. M. A Spectral View of Randomized Smoothing Under Common\nCorruptions: Benchmarking and Improving Certified Robustness. In Computer Vision – ECCV\n2022, 2022b."
+  },
+  {
+   "bid": "b00305",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Szegedy, C., Wei Liu, Yangqing Jia, Sermanet, P., Reed,"
+  },
+  {
+   "bid": "b00306",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Bringmann, O., Bethge, M., and Brendel, W. A simple way to make neural networks robust\nagainst diverse image corruptions. In Proceedings of the European Conference on Computer\nVision, 2020."
+  },
+  {
+   "bid": "b00307",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Samangouei, P., Kabkab, M., and Chellappa, R. Defense-"
+  },
+  {
+   "bid": "b00308",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "S., Anguelov, D., Erhan, D., Vanhoucke, V., and Rabinovich, A. Going deeper with\nconvolutions. In 2015 IEEE Conference on Computer Vision and Pattern Recognition (CVPR),\nJune 2015."
+  },
+  {
+   "bid": "b00309",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Szegedy, C., Vanhoucke, V., Ioffe, S., Shlens, J., and Wojna,"
+  },
+  {
+   "bid": "b00310",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "GAN: Protecting Classifiers Against Adversarial Attacks Using Generative Models. In\nInternational Conference on Learning Representations, February 2018."
+  },
+  {
+   "bid": "b00311",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sandler, M., Howard, A. G., Zhu, M., Zhmoginov, A., and"
+  },
+  {
+   "bid": "b00312",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Z. Rethinking the Inception Architecture for Computer Vision. In 2016 IEEE Conference on\nComputer Vision and Pattern Recognition (CVPR), June 2016."
+  },
+  {
+   "bid": "b00313",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Tan, M. and Le, Q. EfficientNet: Rethinking Model Scaling"
+  },
+  {
+   "bid": "b00314",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Chen, L.-C. Mobilenetv2: Inverted residuals and linear bottlenecks. IEEE/CVF Conference\non Computer Vision and Pattern Recognition, 2018. doi: 10.1109/CVPR.2018. 00474."
+  },
+  {
+   "bid": "b00315",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "for Convolutional Neural Networks. In Proceedings of the 36th International Conference\non Machine Learning, May 2019."
+  },
+  {
+   "bid": "b00316",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sehwag, V., Bhagoji, A. N., Song, L., Sitawarin, C., Cullina,"
+  },
+  {
+   "bid": "b00317",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Tang, S., Gong, R., Wang, Y., Liu, A., Wang, J., Chen,"
+  },
+  {
+   "bid": "b00318",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "D., Chiang, M., and Mittal, P. Analyzing the Robustness of Open-World Machine Learning.\nIn Proceedings of the 12th ACM Workshop on Artificial Intelligence and Security,\nNovember 2019."
+  },
+  {
+   "bid": "b00319",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "X., Yu, F., Liu, X., Song, D., Yuille, A., Torr, P. H. S., and Tao, D. RobustART:\nBenchmarking Robustness on Architecture Design and Training Techniques, January 2022."
+  },
+  {
+   "bid": "b00320",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Sehwag, V., Mahloujifar, S., Handina, T., Dai, S., Xiang,"
+  },
+  {
+   "bid": "b00321",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Taori, R., Dave, A., Shankar, V., Carlini, N., Recht, B., and"
+  },
+  {
+   "bid": "b00322",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "C., Chiang, M., and Mittal, P. Robust Learning Meets Generative Models: Can Proxy\nDistributions Improve Adversarial Robustness? In International Conference on Learning\nRepresentations, March 2022."
+  },
+  {
+   "bid": "b00323",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Schmidt, L. Measuring Robustness to Natural Distribution Shifts in Image Classification.\nIn Advances in Neural Information Processing Systems, 2020."
+  },
+  {
+   "bid": "b00324",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Shen, Z., Liu, J., He, Y., Zhang, X., Xu, R., Yu, H., and"
+  },
+  {
+   "bid": "b00325",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Torralba, A., Fergus, R., and Freeman, W. T. 80 Million"
+  },
+  {
+   "bid": "b00326",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Cui, P. Towards Out-Of-Distribution Generalization: A Survey, August 2021."
+  },
+  {
+   "bid": "b00327",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Tiny Images: A Large Data Set for Nonparametric Object and Scene Recognition. IEEE\nTransactions on Pattern Analysis and Machine Intelligence, November 2008."
+  },
+  {
+   "bid": "b00328",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Shi, Y., Daunhawer, I., Vogt, J. E., Torr, P. H., and Sanyal, A."
+  },
+  {
+   "bid": "b00329",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Tramer, F. and Boneh, D. Adversarial Training and Robust-"
+  },
+  {
+   "bid": "b00330",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "How robust is unsupervised representation learning to distribution shift? In The\nEleventh International Conference on Learning Representations. OpenReview, 2023."
+  },
+  {
+   "bid": "b00331",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "ness for Multiple Perturbations. In Advances in Neural Information Processing Systems,\n2019."
+  },
+  {
+   "bid": "b00332",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00333",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Trockman, A. and Kolter, J. Z. Patches are all you need?"
+  },
+  {
+   "bid": "b00334",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Transactions on Machine Learning Research, 2023. ISSN"
+  },
+  {
+   "bid": "b00335",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Robustness and Accuracy. In International Conference on Machine Learning, May 2019."
+  },
+  {
+   "bid": "b00336",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "2835-8856. Featured Certification."
+  },
+  {
+   "bid": "b00337",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Zhang, J., Xu, X., Han, B., Niu, G., Cui, L., Sugiyama, M.,"
+  },
+  {
+   "bid": "b00338",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Tsipras, D., Santurkar, S., Engstrom, L., Turner, A., and"
+  },
+  {
+   "bid": "b00339",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "and Kankanhalli, M. Attacks Which Do Not Kill Training Make Adversarial Learning\nStronger. In Proceedings of the 37th International Conference on Machine Learning,\nNovember 2020."
+  },
+  {
+   "bid": "b00340",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Madry, A. Robustness May Be at Odds with Accuracy. In International Conference on\nLearning Representations, 2019."
+  },
+  {
+   "bid": "b00341",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Zhang, R., Isola, P., Efros, A. A., Shechtman, E., and Wang,"
+  },
+  {
+   "bid": "b00342",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wang, H., Ge, S., Lipton, Z., and Xing, E. P. Learning"
+  },
+  {
+   "bid": "b00343",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Robust Global Representations by Penalizing Local Predictive Power. In Advances in\nNeural Information Processing Systems, 2019."
+  },
+  {
+   "bid": "b00344",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "O. The unreasonable effectiveness of deep features as a perceptual metric. In\nProceedings of the IEEE conference on computer vision and pattern recognition, pp.\n586–595, 2018."
+  },
+  {
+   "bid": "b00345",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wang, Y., Zou, D., Yi, J., Bailey, J., Ma, X., and Gu, Q."
+  },
+  {
+   "bid": "b00346",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Zhao, B., Yu, S., Ma, W., Yu, M., Mei, S., Wang, A., He, J.,"
+  },
+  {
+   "bid": "b00347",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Yuille, A., and Kortylewski, A. OOD-CV: A benchmark"
+  },
+  {
+   "bid": "b00348",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Improving Adversarial Robustness Requires Revisiting Misclassified Examples. In\nInternational Conference on Learning Representations, 2020."
+  },
+  {
+   "bid": "b00349",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wang, Z., Pang, T., Du, C., Lin, M., Liu, W., and Yan,"
+  },
+  {
+   "bid": "b00350",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "S. Better Diffusion Models Further Improve Adversarial Training. In International\nConference on Machine Learning, February 2023."
+  },
+  {
+   "bid": "b00351",
+   "kind": "table",
+   "section": "References",
+   "page": 14,
+   "text": "for | robustness | to | out-of-distribution | shifts | of | individual | nuisances | in | natural | images. | In | Computer | Vision | – | ECCV | 2022: | 17th | European | Conference, | Tel | Aviv, | Israel, | October | 23–27, | 2022, | Proceedings, | Part | VIII, | pp. | 163–180, | Berlin, | Heidelberg, | 2022. | Springer-Verlag. | ISBN | 978-3- | 031-20073-1. | doi: | 10.1007/978-3-031-20074-8 | 10."
+  },
+  {
+   "bid": "b00352",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wong, E., Rice, L., and Kolter, J. Z. Fast is better than"
+  },
+  {
+   "bid": "b00353",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "free: Revisiting adversarial training. In International Conference on Learning\nRepresentations, 2020."
+  },
+  {
+   "bid": "b00354",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wu, D., Xia, S.-T., and Wang, Y. Adversarial Weight Per-"
+  },
+  {
+   "bid": "b00355",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "turbation Helps Robust Generalization. In Advances in Neural Information Processing\nSystems, 2020."
+  },
+  {
+   "bid": "b00356",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Xiao, C., Zhu, J.-Y., Li, B., He, W., Liu, M., and Song, D."
+  },
+  {
+   "bid": "b00357",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Spatially Transformed Adversarial Examples. February 2018."
+  },
+  {
+   "bid": "b00358",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Xie, S., Girshick, R., Dollar, P., Tu, Z., and He, K. Ag-"
+  },
+  {
+   "bid": "b00359",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "gregated Residual Transformations for Deep Neural Networks. In Proceedings of the IEEE\nConference on Computer Vision and Pattern Recognition, 2017."
+  },
+  {
+   "bid": "b00360",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Xu, Y., Sun, Y., Goldblum, M., Goldstein, T., and Huang, F."
+  },
+  {
+   "bid": "b00361",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Exploring and Exploiting Decision Boundary Dynamics for Adversarial Robustness.\nSeptember 2022."
+  },
+  {
+   "bid": "b00362",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Yang, J., Wang, P., Zou, D., Zhou, Z., Ding, K., Peng, W.,"
+  },
+  {
+   "bid": "b00363",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Wang, H., Chen, G., Li, B., Sun, Y., Du, X., Zhou, K., Zhang, W., Hendrycks, D., Li, Y.,\nand Liu, Z. OpenOOD: Benchmarking generalized out-of-distribution detection, October\n2022."
+  },
+  {
+   "bid": "b00364",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Yu, F., Wang, D., Shelhamer, E., and Darrell, T. Deep layer"
+  },
+  {
+   "bid": "b00365",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "aggregation. In 2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp.\n2403–2412, 2018."
+  },
+  {
+   "bid": "b00366",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "doi: 10.1109/CVPR.2018.00255."
+  },
+  {
+   "bid": "b00367",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Zhang, H., Yu, Y., Jiao, J., Xing, E., Ghaoui, L. E., and"
+  },
+  {
+   "bid": "b00368",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Jordan, M. Theoretically Principled Trade-off between"
+  },
+  {
+   "bid": "b00369",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00370",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "A. Additional Related Works"
+  },
+  {
+   "bid": "b00371",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Except for a few exceptions (Geirhos et al., 2020; Sun et al., 2022a; Rusak et al.,\n2020; Ford et al., 2019), previous work on generalization to input distribution shifts\nhas not considered adversarial robustness. Hence, work on robustness to OOD data and\nadversarial attacks has generally happened in parallel, as exemplified by RobustBench\n(Croce et al., 2021) which provides independent benchmarks for assessing performance on\ncorrupt data and adversarial threats."
+  },
+  {
+   "bid": "b00372",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "A line of works (Tramer & Boneh, 2019; Maini et al., 2020) defends against a union of ℓp\nthreat models by training with multiple ℓp threat models jointly, which makes these\nthreat models no longer unforeseen. PAT (Laidlaw et al., 2021) replaces ℓp bound with\nLPIPS (Zhang et al., 2018) in adversarial training and achieves high robustness against\nseveral unforeseen attacks. Alternatively, (Dai et al., 2022) proposes variation\nregularization in addition to ℓp adversarial training and improves unforeseen\nrobustness."
+  },
+  {
+   "bid": "b00373",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Robustness benchmarks. There is a line of works on benchmarking adversarial robustness,\nincluding Dong et al. (2020), RobustBench (Croce et al., 2021), RobustART (Tang et al.,\n2022), MultiRobustBench (Dai et al., 2023), UA (Kaufmann et al., 2023), and Liu et al.\n(2023). RobustBench focuses on ID adversarial evaluation. Dong et al. (2020) evaluates\nadversarial robustness under ℓp threat shifts in addition to ID adversarial evaluation.\nRobustART, compared to Dong et al. (2020), also supports the evaluation of OOD clean\naccuracy under dataset shifts. MultiRobustBench and UA both extend the evaluation set to\ninclude more unforeseen attacks, assessing adversarial robustness under threat shifts.\nLiu et al. (2023) is similar to RobustART but supports a larger number of OOD datasets.\nCompared to these benchmarks, OODRobustBench is unique in supporting the evaluation of\nOOD adversarial robustness under dataset shifts while also incorporating the\nfunctionalities of the other benchmarks."
+  },
+  {
+   "bid": "b00374",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "A.1. Comparison with Related Works"
+  },
+  {
+   "bid": "b00375",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Is the linear trend of robustness really expected given the linear trend of accuracy?"
+  },
+  {
+   "bid": "b00376",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "No. There is a well-known trade-off between accuracy and robustness in the ID setting\n(Tsipras et al., 2019). We further confirm this fact for the models we evaluate in\nFigure 13 in the appendix. This means that accuracy and robustness usually go in\nopposite directions making the linear trend we discover in both particularly\ninteresting. Furthermore, the threat shifts as a scenario of OOD are unique to\nadversarial evaluation and were thus never explored in the previous studies of accuracy\ntrends."
+  },
+  {
+   "bid": "b00377",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "How does the linear trends observed by us differ from the previously discovered ones?"
+  },
+  {
+   "bid": "b00378",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Robust models exhibit a stronger linear correlation between ID and OOD accuracy for most\ncorruption shifts (Figure 3). Particularly, the boost on linearity is dramatic for\nshifts including Impulse, Shot and Gaussian noises, Glass blur, Pixelate, and JPEG. For\ninstance, R2 surges from 0 (no linear correlation) for non-robust models to 0.84\n(evident linear correlation) for robust models with Gaussian noise data shifts. This\nsuggests that, for robust models, predicting OOD accuracy from ID accuracy is more\nfaithful and applicable to more shifts."
+  },
+  {
+   "bid": "b00379",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "The linear trend of robustness is even stronger than that of accuracy for dataset shifts\n(Figure 3) but with a lower slope (Section 5). The latter leads to a predicted upper\nlimit of OOD robustness that is way lower than that of OOD accuracy suggesting that the\nOOD generalization of robustness is much more challenging."
+  },
+  {
+   "bid": "b00380",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "How does our analysis differ from the similar analysis in the prior works?"
+  },
+  {
+   "bid": "b00381",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "The scale of these previous works is rather small. For instance, RobustBench observes\nlinear correlation only for three shifts on CIFAR-10 based on 39 models with either\nResNet or WideResNet architectures. In such a narrow setting, it is actually neither\nsurprising to see a linear trend nor reliable for predicting OOD performance. By\ncontrast, our conclusion is derived from much more shifts on CIFAR-10 and ImageNet based\non 706 models. Importantly, our model zoo covers a diverse set of architectures, robust\ntraining methods, data augmentation techniques, and training set-ups. This makes our\nconclusion more generalizable and the observed (almost perfect) linear trend much more\nsignificant."
+  },
+  {
+   "bid": "b00382",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Similarly, the existing works only test a few models under threat shifts. Those methods\nare usually just the baseline AT method plus different architectures or the relevant\ndefenses, e.g., jointly trained with multiple threats. It is unclear how"
+  },
+  {
+   "bid": "b00383",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00384",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "the state-of-the-art robust models perform under threat shifts. By conducting a\nlarge-scale analysis, we find that those SOTA models generalize poorly to other threats\nwhile also discovering several methods that have relatively inferior ID performance but\nsuperior OOD robustness under threat shift. Our analysis therefore facilitates future\nworks in this direction by identifying what techniques are ineffective and what are\npromising."
+  },
+  {
+   "bid": "b00385",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "How does you benchmark differ from RobustBench?"
+  },
+  {
+   "bid": "b00386",
+   "kind": "table",
+   "section": "References",
+   "page": 16,
+   "text": "Our | benchmark | focuses | on | OOD | adversarial | robustness | while | RobustBench | focuses | on | ID | adversarial | robustness. | Specifically, | our | benchmark | contrasts | RobustBench | in | the | datasets | and | the | attacks. | We | use | CIFAR-10.1, | CIFAR-10.2, | CINIC, | and | CIFAR-10-R | (ImageNet-V2, | ImagetNet-A, | ImageNet-R, | ObjectNet) | to | simulate | input | data | distribution | shift | for | the | source | datasets | CIFAR-10 | (ImageNet), | while | RobustBench | only | uses | the | latter | source | datasets. | We | use | PPGD, | LPA, | ReColor, | StAdv, | Linf-12/255, | L2-0.5 | (PPGD, | LPA, | ReColor, | StAdv, | Linf-8/255, | L2-1) | to | simulate | threat | shift | for | the | training | threats | Linf-8/255 | (L2-0.5), | while | RobustBench | only | evaluates | the | same | threats | as | the | training | ones."
+  },
+  {
+   "bid": "b00387",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "B. Benchmark Set-up"
+  },
+  {
+   "bid": "b00388",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "B.1. Datasets"
+  },
+  {
+   "bid": "b00389",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "This section introduces the OOD datasets of natural shifts. For ImageNet, we have:"
+  },
+  {
+   "bid": "b00390",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• ImageNet-V2 is a reproduction of ImageNet using a completely new set of images. It has\nthe same 1000 classes as ImageNet and each class has 10 images so 10K images in total."
+  },
+  {
+   "bid": "b00391",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• ImageNet-A is an adversarially-selected reproduction of ImageNet. The images in this\ndataset were selected to be those most misclassified by an ensemble of ResNet-50s. It\nhas 200 ImageNet classes and 7.5K images."
+  },
+  {
+   "bid": "b00392",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• ImageNet-R contains various artistic renditions of objects from ImageNet, so there is\na domain shift. It has 30K images and 200 ImageNet classes."
+  },
+  {
+   "bid": "b00393",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• ObjectNet is a large real-world dataset for object recognition. It is constructed with\ncontrols to randomize background, object rotation and viewpoint. It has 313 classes but\nonly 104 classes compatible with ImageNet classes so we only use this subset. The\nselected subset includes 17.2K images."
+  },
+  {
+   "bid": "b00394",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "For CIFAR10, we have:"
+  },
+  {
+   "bid": "b00395",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• CIFAR10.1 is a reproduction of CIFAR10 using a completely new set of images. It has 2K\nimages sampled from the same source as CIFAR10, i.e., 80M TinyImages (Torralba et al.,\n2008). It has the same number of classes as CIFAR10."
+  },
+  {
+   "bid": "b00396",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• CIFAR10.2 is another reproduction of CIFAR10. It has 12K (10k for training and 2k for\ntest) images sampled from the same source as CIFAR10, i.e., 80M TinyImages. It has the\nsame number of classes as CIFAR10. We only use the test set of CIFAR10.2."
+  },
+  {
+   "bid": "b00397",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• CINIC is a downscaled subset of ImageNet with the same image resolution and classes as\nCIFAR10. Its test set has 90K images in total, of which 20K images are from CIFAR10 and\n70K images are from ImageNet. We use only the ImageNet part."
+  },
+  {
+   "bid": "b00398",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "• CIFAR10-R is a new dataset created by us. The images in CIFAR10-R and CIFAR10 have\ndifferent styles so there is a domain shift. We follow the same procedure as CINIC to\ndownscale the images from ImageNet-R to the same resolution as CIFAR10 and select images\nfrom the classes of ImageNet corresponding to CIFAR10 classes. We follow the same class\nmapping between ImageNet and CIFAR10 as CINIC. Note that ImageNet-R does not have images\nof the ImageNet classes corresponding to CIFAR10 classes of ”airplane” and ”horse”, so\nthere are only 8 classes in CIFAR10-R."
+  },
+  {
+   "bid": "b00399",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "In practice, we evaluate models using a random sample of 5K images from each of the\nImageNet variant datasets, and 10K images from each of the CIFAR10 variant datasets, if\nthose datasets contain more images than that number. This is done to accelerate the\nevaluation and follows the practice used in RobustBench (Croce et al., 2021)."
+  },
+  {
+   "bid": "b00400",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00401",
+   "kind": "caption",
+   "section": "References",
+   "page": 17,
+   "text": "Figure 8. Comparison of MM5 adversarial accuracy against AutoAttack adversarial accuracy. Each data point represents a model.",
+   "label": "Figure 8"
+  },
+  {
+   "bid": "b00402",
+   "kind": "caption",
+   "section": "References",
+   "page": 17,
+   "text": "Table 3. The accuracy and adversarial robustness evaluated by various attacks of models on CIFAR10 and ImageNet for ℓ∞threat",
+   "label": "Table 3"
+  },
+  {
+   "bid": "b00403",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "model. These models are sourced from RobustBench respective leaderboards and identified\nby their RobustBench identifiers. The results for corruption shifts are reported for\nseverity level 3 ."
+  },
+  {
+   "bid": "b00404",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "Dataset Model ID OODd"
+  },
+  {
+   "bid": "b00405",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "Acc. PGD CW AA MM5 Acc. PGD CW AA MM5"
+  },
+  {
+   "bid": "b00406",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "CIFAR10"
+  },
+  {
+   "bid": "b00407",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "Wong2020Fast | 83.3 | 46.6 | 46.3 | 43.2 | 43.3 | 65.0 | 27.6 | 27.3 | 24.8 | 25.0 | Engstrom2019Robustness | 87.0 | 52.3 | 52.6 | 49.3 | 49.7 | 70.6 | 31.7 | 31.8 | 29.1 | 29.3 | Huang2020Self | 83.5 | 56.2 | 54.0 | 52.9 | 53.0 | 65.0 | 34.4 | 32.9 | 31.7 | 31.8 | Sehwag2021Proxy | R18 | 84.6 | 58.7 | 57.2 | 55.6 | 55.7 | 67.0 | 37.8 | 36.5 | 34.6 | 34.8 | Wang2020Improving | 87.5 | 62.6 | 58.7 | 56.3 | 56.8 | 70.5 | 40.3 | 37.1 | 34.7 | 35.1"
+  },
+  {
+   "bid": "b00408",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "ImageNet"
+  },
+  {
+   "bid": "b00409",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "Salman2020Do | R18 | 52.9 | 29.8 | 27.3 | 25.3 | 25.5 | 21.4 | 9.5 | 8.5 | 7.5 | 7.7 | Wong2020Fast | 55.6 | 30.0 | 28.9 | 26.3 | 26.8 | 21.6 | 8.7 | 8.5 | 7.2 | 7.5 | Engstrom2019Robustness | 62.5 | 32.9 | 32.6 | 29.2 | 29.8 | 27.2 | 10.1 | 10.2 | 8.4 | 8.7 | Salman2020Do | R50 | 64.1 | 39.0 | 37.6 | 34.7 | 35.0 | 27.6 | 12.5 | 12.0 | 10.5 | 10.7 | Singh2023Revisiting | ViT-S-ConvStem | 72.6 | 51.4 | 50.6 | 48.1 | 48.5 | 39.8 | 19.8 | 19.4 | 17.5 | 17.7"
+  },
+  {
+   "bid": "b00410",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "The OODRobustBench framework is designed for easy integration of alternative datasets\nrepresenting input data distribution shifts. We plan to maintain and update our code to\ncontinually incorporate new OOD datasets such as ImageNet-V (Dong et al., 2022),\nStylized-ImageNet (Geirhos et al., 2019), and ImageNet-Sketch (Wang et al., 2019). For\nthe latest developments, we invite readers to visit our GitHub repository:\nhttps://github.com/OODRobustBench/OODRobustBench."
+  },
+  {
+   "bid": "b00411",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "B.2. Verification of the Effectiveness of the MM5 Attack"
+  },
+  {
+   "bid": "b00412",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "B.2.1. COMPARISON OF MM5 AGAINST AUTOATTACK"
+  },
+  {
+   "bid": "b00413",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "To verify the effectiveness of MM5, we compare its result with the result of AutoAttack\non the ID dataset across all publicly available models from RobustBench for CIFAR10 ℓ∞,\nCIFAR10 ℓ2 and ImageNet ℓ∞. As shown in Figure 8, almost all models1 are approximately\non the line of y = x (gray dashed line) suggesting that their MM5 adversarial accuracy\nis very close to AA adversarial accuracy. Specifically, the mean gap between MM5 and AA\nadversarial accuracy is 0.16 and the standard deviation is 0.32."
+  },
+  {
+   "bid": "b00414",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "B.2.2. COMPARISON OF MM5 AGAINST DIVERSE ATTACKS"
+  },
+  {
+   "bid": "b00415",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "To test the effectiveness of MM5 against various attacks, we selected 10 models from\nRobustBench and evaluated their robustness against PGD100, CW100, and AutoAttack. As\nshown in Table 3, MM5 achieved an adversarial accuracy comparable to that of the\nstrongest attack, AutoAttack, in both in-distribution (ID) and out-of-distribution (OOD)\nsettings. This suggests that the MM5 attack is a reliable method for adversarial\nevaluation, even under distribution shifts."
+  },
+  {
+   "bid": "b00416",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "1Two models, Ding et al. (2020) and Xu et al. (2022), are observed to have a slightly\nhigher adversarial accuracy compared to the corresponding AutoAttack results. We use MM+\n(Gao et al., 2022) attack to evaluate these two models for a more reliable evaluation\nand the result of MM+ is close to AutoAttack."
+  },
+  {
+   "bid": "b00417",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00418",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "C. Model Zoo"
+  },
+  {
+   "bid": "b00419",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "C.1. Criteria for Robust Models"
+  },
+  {
+   "bid": "b00420",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "We follow the same criteria as the popular benchmarks (RobustBench (Croce et al., 2021),\nMultiRobustBench (Dai et al., 2023), etc), which only include robust models that (1)\nhave in general non-zero gradients w.r.t. the inputs, (2) have a fully deterministic\nforward pass (i.e. no randomness) and (3) do not have an optimization loop. These\ncriteria include most AT models, while excluding most preprocessing methods because they\nrely on randomness like Guo et al. (2018) or inner optimization loop like Samangouei et\nal. (2018) which leads to false security, i.e., high robustness to the non-adaptive\nattack but vulnerable to the adaptive attack."
+  },
+  {
+   "bid": "b00421",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "Meanwhile, we acknowledge that evaluating dynamic preprocessing-based defenses is still\nan active area of research. It is tricky (Croce et al., 2022), and there has not been a\nconsensus on how to evaluate them. So now, we exclude them for a more reliable\nevaluation. We will keep maintaining this benchmark, and we would be happy to include\nthem in the future if the community has reached a consensus on that (e.g., if these\nmodels are merged into RobustBench)."
+  },
+  {
+   "bid": "b00422",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "C.2. Model Zoo"
+  },
+  {
+   "bid": "b00423",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "Our model zoo consists of 706 models, of which:"
+  },
+  {
+   "bid": "b00424",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• 396 models are trained on CIFAR10 by ℓ∞8/255"
+  },
+  {
+   "bid": "b00425",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• 239 models are trained on CIFAR10 by ℓ2 0.5"
+  },
+  {
+   "bid": "b00426",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• 56 models are trained on ImageNet by ℓ∞4/255"
+  },
+  {
+   "bid": "b00427",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• 10 models are trained on CIFAR10 for non-ℓp adversarial robustness"
+  },
+  {
+   "bid": "b00428",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• 5 models are trained on CIFAR10 for common corruption robustness"
+  },
+  {
+   "bid": "b00429",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "Among | the | above | models, | 66 | models | of | CIFAR10 | ℓ∞, | 19 | models | of | CIFAR10 | ℓ2 | and | 18 | models | of | ImageNet | ℓ∞are | retrieved | from | RobustBench. | 84 | models | are | retrieved | from | the | published | works | including | (Li | et | al., | 2023; | Li | & | Spratling, | 2023c;b;a; | Liu | et | al., | 2023; | Singh | et | al., | 2023; | Dai | et | al., | 2022; | Hsiung | et | al., | 2023; | Mao | et | al., | 2022). | The | remaining | models | are | trained | by | ourselves."
+  },
+  {
+   "bid": "b00430",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "We | locally | train | additional | models | with | varying | architectures | and | training | parameters | to | complement | the | public | models | from | RobustBench | on | CIFAR-10. | We | consider | 20 | model | architectures: | DenseNet-121 | (Huang | et | al., | 2017), | GoogLeNet | (Szegedy | et | al., | 2015), | Inception-V3 | (Szegedy | et | al., | 2016), | VGG-11/13/16/19 | (Simonyan | & | Zisserman, | 2015), | ResNet-34/50/101/152 | (He | et | al., | 2016), | EfficientNet-B0 | (Tan | & | Le, | 2019), | MobileNet-V2 | (Sandler | et | al., | 2018), | DLA | (Yu | et | al., | 2018), | ResNeXt-29 | (2x64d/4x64d/32x4d/8x64d) | (Xie | et | al., | 2017), | SeNet-18 | (Hu | et | al., | 2018), | and | ConvMixer | (Trockman | & | Kolter, | 2023). | For | each | architecture, | we | vary | the | training | procedure | to | obtain | 15 | models | across | four | adversarial | training | methods: | PGD | (Madry | et | al., | 2018), | TRADES | (Zhang | et | al., | 2019), | PGD-SCORE, | and | TRADES-SCORE | (Pang | et | al., | 2022)."
+  },
+  {
+   "bid": "b00431",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "We train all models under both ℓ∞and ℓ2 threat models with the following steps:"
+  },
+  {
+   "bid": "b00432",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "1. | We | use | PGD | adversarial | training | to | train | eight | models | with | batch | size | ∈{128, | 512}, | a | learning | rate | ∈{0.1, | 0.05}, | and | weight | decay | ∈{10−4, | 10−5}. | We | also | save | the | overall | best | hyperparameter | choice. | For | the | ℓ2 | threat | model, | we | fix | the | learning | rate | to | 0.1 | since | we | observe | that | with | ℓ∞, | 0.1 | is | strictly | better | than | 0.05."
+  },
+  {
+   "bid": "b00433",
+   "kind": "heading",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 18,
+   "text": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0."
+  },
+  {
+   "bid": "b00434",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 18,
+   "text": "After training, we observe that some locally trained models exhibit inferior accuracy\nand/or robustness that is abnormally lower than others. The influence of inferior models\non the correlation analysis is discussed in Appendix F. Finally, we filter out all\nmodels with an overall performance (accuracy + robustness) below 110. This threshold is\ndetermined to exclude only those evidently inferior models so that the size of model zoo\n(557 after filtering) is still large enough to ensure the generality and\ncomprehensiveness of the conclusions drawn on it."
+  },
+  {
+   "bid": "b00435",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00436",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "D. Additional Results"
+  },
+  {
+   "bid": "b00437",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "D.1. OOD Performance and Ranking"
+  },
+  {
+   "bid": "b00438",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "Table 4. Performance, evaluated with OODRobustBench, of state-of-the-art models trained on CIFAR10 to be robust to ℓ2 attacks. Top 3 results under each metric are highlighted by bold and/or underscore. The column “OOD” gives the overall OOD robustness which is the mean of the robustness to OODd and OODt.",
+   "label": "Table 4"
+  },
+  {
+   "bid": "b00439",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "Method Model Accuracy Robustness Ranking (Rob.)"
+  },
+  {
+   "bid": "b00440",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "ID OODd ID OODd OODt OOD ID OOD"
+  },
+  {
+   "bid": "b00441",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "BDM | (Wang | et | al., | 2023) | WRN-70-16 | 95.54 | 80.04 | 84.97 | 60.83 | 36.65 | 48.74 | 1 | 1 | BDM | (Wang | et | al., | 2023) | WRN-28-10 | 95.16 | 79.28 | 83.69 | 59.39 | 35.04 | 47.21 | 2 | 2 | FDA | (Rebuffi | et | al., | 2021) | WRN-70-16 | (extra) | 95.74 | 79.90 | 82.36 | 57.94 | 31.71 | 44.82 | 3 | 4 | Uncovering | (Gowal | et | al., | 2021a) | WRN-70-16 | (extra) | 94.74 | 78.78 | 80.56 | 56.18 | 30.48 | 43.33 | 4 | 6 | FDA | (Rebuffi | et | al., | 2021) | WRN-70-16 | (DDPM) | 92.41 | 75.95 | 80.42 | 56.82 | 34.58 | 45.70 | 5 | 3 | RATIO | (Augustin | et | al., | 2020) | WRN-34-10 | (extra) | 93.97 | 77.40 | 78.81 | 54.71 | 31.62 | 43.16 | 6 | 7 | FDA | (Rebuffi | et | al., | 2021) | WRN-28-10 | 91.79 | 75.26 | 78.79 | 55.63 | 33.32 | 44.48 | 7 | 5 | PORT | (Sehwag | et | al., | 2022) | WRN-34-10 | 90.93 | 74.00 | 77.29 | 54.33 | 29.44 | 41.88 | 8 | 8 | RATIO | (Augustin | et | al., | 2020) | WRN-34-10 | 92.23 | 76.43 | 76.27 | 52.83 | 29.25 | 41.04 | 9 | 11 | HATE | (Rade | & | Moosavi-Dezfooli, | 2022) | PreActResNet-18 | 90.57 | 73.55 | 76.14 | 53.35 | 29.69 | 41.52 | 10 | 9 | FDA | (Rebuffi | et | al., | 2021) | RreActResNet-18 | 90.33 | 72.96 | 75.87 | 52.21 | 30.06 | 41.14 | 11 | 10 | Uncovering | (Gowal | et | al., | 2021a) | WRN-70-16 | 90.89 | 74.71 | 74.51 | 52.20 | 25.76 | 38.98 | 12 | 15 | PORT | (Sehwag | et | al., | 2022) | ResNet-18 | 89.76 | 72.31 | 74.42 | 51.76 | 26.68 | 39.22 | 13 | 13 | AWP | (Wu | et | al., | 2020) | WRN-34-10 | 88.51 | 71.23 | 73.66 | 51.53 | 27.50 | 39.52 | 14 | 12 | RATIO | (Augustin | et | al., | 2020) | ResNet-50 | 91.07 | 74.24 | 72.99 | 49.32 | 28.72 | 39.02 | 15 | 14 | PGD10 | (Engstrom | et | al., | 2019) | ResNet-50 | 90.83 | 73.85 | 69.25 | 46.65 | 17.71 | 32.18 | 16 | 16 | Overfitting | (Rice | et | al., | 2020) | PreActResNet-18 | 88.67 | 71.27 | 67.69 | 44.76 | 18.58 | 31.67 | 17 | 17 | DDN | (Rony | et | al., | 2019) | WRN-38-10 | 89.04 | 71.77 | 66.46 | 44.54 | 18.31 | 31.42 | 18 | 18 | MMA | (Ding | et | al., | 2020) | WRN-28-4 | 88.00 | 72.32 | 66.09 | 43.79 | 16.52 | 30.15 | 19 | 20"
+  },
+  {
+   "bid": "b00442",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "Table 5. Performance, evaluated with OODRobustBench, of state-of-the-art models trained on ImageNet to be robust to ℓ∞attacks. Top 3 results under each metric are highlighted by bold and/or underscore. The column “OOD” gives the overall OOD robustness which is the mean of the robustness to OODd and OODt.",
+   "label": "Table 5"
+  },
+  {
+   "bid": "b00443",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "Method Model Accuracy Robustness Ranking (Rob.)"
+  },
+  {
+   "bid": "b00444",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "ID OODd ID OODd OODt OOD ID OOD"
+  },
+  {
+   "bid": "b00445",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 19,
+   "text": "Comprehensive | (Liu | et | al., | 2023) | Swin-L | 78.92 | 45.84 | 59.82 | 23.59 | 29.88 | 26.74 | 1 | 1 | Comprehensive | (Liu | et | al., | 2023) | ConvNeXt-L | 78.02 | 44.74 | 58.76 | 23.35 | 30.10 | 26.72 | 2 | 2 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-L-ConvStem | 77.00 | 44.05 | 57.82 | 23.09 | 27.98 | 25.53 | 3 | 3 | Comprehensive | (Liu | et | al., | 2023) | Swin-B | 76.16 | 42.58 | 56.26 | 21.45 | 27.02 | 24.24 | 4 | 7 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-B-ConvStem | 75.88 | 42.29 | 56.24 | 21.77 | 27.89 | 24.83 | 5 | 5 | Comprehensive | (Liu | et | al., | 2023) | ConvNeXt-B | 76.70 | 43.06 | 56.02 | 21.74 | 26.97 | 24.36 | 6 | 6 | Revisiting | (Singh | et | al., | 2023) | ViT-B-ConvStem | 76.30 | 44.67 | 54.90 | 21.76 | 28.98 | 25.37 | 7 | 4 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-S-ConvStem | 74.08 | 39.55 | 52.66 | 19.35 | 26.87 | 23.11 | 8 | 9 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-B | 75.08 | 40.68 | 52.44 | 20.09 | 26.06 | 23.07 | 9 | 10 | Comprehensive | (Liu | et | al., | 2023) | Swin-S | 75.20 | 40.84 | 52.10 | 19.67 | 24.73 | 22.20 | 10 | 12 | Comprehensive | (Liu | et | al., | 2023) | ConvNeXt-S | 75.64 | 40.91 | 51.66 | 19.40 | 25.00 | 22.20 | 11 | 11 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-T-ConvStem | 72.70 | 38.15 | 49.46 | 17.97 | 25.32 | 21.65 | 12 | 14 | Revisiting | (Singh | et | al., | 2023) | ViT-S-ConvStem | 72.58 | 39.24 | 48.46 | 17.83 | 25.43 | 21.63 | 13 | 15 | Revisiting | (Singh | et | al., | 2023) | ViT-B | 72.98 | 42.38 | 48.34 | 20.43 | 26.26 | 23.34 | 14 | 8 | Light | (Debenedetti | et | al., | 2023) | XCiT-L12 | 73.78 | 38.10 | 47.88 | 15.84 | 23.22 | 19.53 | 15 | 18 | Revisiting | (Singh | et | al., | 2023) | ViT-M | 71.78 | 39.88 | 47.34 | 18.95 | 25.25 | 22.10 | 16 | 13 | Revisiting | (Singh | et | al., | 2023) | ConvNeXt-T | 71.88 | 37.70 | 46.98 | 17.13 | 21.36 | 19.25 | 17 | 19 | Easy | (Mao | et | al., | 2022) | Swin-B | 74.14 | 38.45 | 46.54 | 15.36 | 22.19 | 18.78 | 18 | 20 | Comprehensive | (Liu | et | al., | 2023) | ViT-B | 72.84 | 39.88 | 45.90 | 18.01 | 22.95 | 20.48 | 19 | 16 | Light | (Debenedetti | et | al., | 2023) | XCiT-M12 | 74.04 | 37.00 | 45.76 | 14.73 | 22.82 | 18.77 | 20 | 21"
+  },
+  {
+   "bid": "b00446",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00447",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "D.2. Performance Degradation Distribution"
+  },
+  {
+   "bid": "b00448",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "Figure 9. Degradation of accuracy and robustness under various distribution shifts for CIFAR10 ℓ2.",
+   "label": "Figure 9"
+  },
+  {
+   "bid": "b00449",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "Figure 10. Degradation of accuracy and robustness under various distribution shifts for ImageNet ℓ∞.",
+   "label": "Figure 10"
+  },
+  {
+   "bid": "b00450",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "D.3. Correlation Between ID and OOD Performance under Dataset Shifts"
+  },
+  {
+   "bid": "b00451",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "Figure 11. R2 of regression between ID and OOD performance for Standardly-Trained (ST) and Adversarially-Trained (AT)",
+   "label": "Figure 11"
+  },
+  {
+   "bid": "b00452",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "models under dataset shifts for CIFAR10 ℓ2. Higher R2 implies stronger linear\ncorrelation. The result of ST is copied from (Miller et al., 2021)."
+  },
+  {
+   "bid": "b00453",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "Figure 12. R2 of regression between ID and OOD performance for Standardly-Trained (ST) and Adversarially-Trained (AT)",
+   "label": "Figure 12"
+  },
+  {
+   "bid": "b00454",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 20,
+   "text": "models under dataset shifts for ImageNet ℓ∞. Higher R2 implies stronger linear\ncorrelation. The result of ST is copied from (Miller et al., 2021)."
+  },
+  {
+   "bid": "b00455",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 21,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00456",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 21,
+   "text": "Figure 13. R2 of regression between ID and OOD performance for Adversarially-Trained (AT) models under various dataset shifts. ”Acc-Rob” denotes the linear model between ID accuracy (x) and OOD robustness (y) and ”Rob-Acc” for ID robustness (x) and OOD",
+   "label": "Figure 13"
+  },
+  {
+   "bid": "b00457",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 21,
+   "text": "accuracy (y)."
+  },
+  {
+   "bid": "b00458",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 21,
+   "text": "D.4. Unsupervised OOD Robustness Prediction"
+  },
+  {
+   "bid": "b00459",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 21,
+   "text": "Figure 14. Correlation between ID and OOD prediction agreement on adversarial examples for CIFAR10 ℓ∞AT models.",
+   "label": "Figure 14"
+  },
+  {
+   "bid": "b00460",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00461",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "D.5. Predicted Upper Limit of OOD Accuracy and Robustness"
+  },
+  {
+   "bid": "b00462",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "(a) CIFAR10 ℓ∞Accuracy."
+  },
+  {
+   "bid": "b00463",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "(b) CIFAR10 ℓ2 Accuracy."
+  },
+  {
+   "bid": "b00464",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "(c) CIFAR10 ℓ2 Robustness."
+  },
+  {
+   "bid": "b00465",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "(d) ImageNet ℓ∞Accuracy."
+  },
+  {
+   "bid": "b00466",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "(e) ImageNet ℓ∞Robustness."
+  },
+  {
+   "bid": "b00467",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "Figure 15. The estimated upper limit of OOD performance and the conversion rate, a.k.a. slope, to OOD performance from ID",
+   "label": "Figure 15"
+  },
+  {
+   "bid": "b00468",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 22,
+   "text": "performance under various distribution shifts."
+  },
+  {
+   "bid": "b00469",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00470",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "E. Catastrophic Degradation of Robustness"
+  },
+  {
+   "bid": "b00471",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "We observe this issue on only one implementation, using WideResNet28-10 with extra\nsynthetic data (model id: Rade2021Helper ddpm on RobustBench), from Rade &\nMoosavi-Dezfooli (2022) for CIFAR10 ℓ∞. There are three other implementations of this\nmethod on RobustBench. None of them, including the one using ResNet18 with extra\nsynthetic data, is observed to suffer from this issue. It seems that catastrophic\ndegradation in this case is specific to the implementation or training dynamics."
+  },
+  {
+   "bid": "b00472",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "On the other hand, catastrophic degradation consistently happens on the models trained\nwith AutoAugment or IDBH but not other tested data augmentations. It suggests the\npossibility that a certain image transformation operation exclusively used by\nAutoAugment and IDBH cause this issue. Besides, catastrophic degradation also\nconsistently happens on the models trained using the receipt of (Debenedetti et al.,\n2023) under Gaussian and shot noise shifts. However, it employs a wide range of training\ntechniques, so further experiments are required to identify the specific cause."
+  },
+  {
+   "bid": "b00473",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "F. How Inferior Models Affect the Correlation Analysis"
+  },
+  {
+   "bid": "b00474",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "This section studies the influence of the construction of model zoo on the result of\ncorrelation. We use the overall performance (accuracy + robustness) to filter out\ninferior models. As we increasing the threshold of overall performance for filtering,\nthe average overall performance of the model zoo increases, the number of included\nmodels decreases and the weight of the models from other published sources on the\nregression grows up. Our locally trained models are normally inferior to the public\nmodels regarding the performance since the latter employs better optimized and more\neffective training methods and settings. The training methods and settings of public\nmodels are also much more diverse."
+  },
+  {
+   "bid": "b00475",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "The correlation for particular shifts varies considerably as more inferior models\nremoved. R2 declines considerably under CIFAR10-R, noise, fog, glass blur, frost and\ncontrast for both Acc-Acc and Rob-Rob on CIFAR10 ℓ∞(Figure 16) and ℓ2 (Figure 17). A\nsimilar trend is also observed for threat shifts, ReColor and different p-norm for\nCIFAR10 ℓ∞as shown in Figure 18. It suggests that the weak correlation under these\nshifts mainly results from those high-performance public models, and is likely related\nto the fact that these models include much diverse training methods and settings. For\nexample, all observed catastrophic degradation under the noise shifts occur in the\npublic models. Note that the locally trained models have a large diversity in model\narchitectures particularly within the family of CNNs, but it seems that this\narchitectural diversity does not effect the correlation as much as other factors."
+  },
+  {
+   "bid": "b00476",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "In contrast, correlation is improved for most threat shifts for CIFAR10 ℓ2 as shown in\nFigure 18. As shown in Figure 29, the locally trained (inferior) models and the public\n(high-performance) models have divergent linear trends (most evident in the plot of\nPPGD). That’s why removing models from either group will enhance the correlation. Note\nthat such divergence is not evident in the figures of CIFAR10 ℓ∞(Figure 28) and ImageNet\nℓ∞(Figure 30)."
+  },
+  {
+   "bid": "b00477",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "F.1. No Evident Correlation when ID and OOD Metrics Misalign"
+  },
+  {
+   "bid": "b00478",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 23,
+   "text": "Inferior models also cause OOD robustness to not consistently increase with the ID\naccuracy, i.e., the poor correlation between ID accuracy (robustness) and OOD robustness\n(accuracy) because they have high accuracy yet poor robustness. These models are mainly\nproduced by some of our custom training receipts and take a considerable proportion of\nour CIFAR-10 model zoo, whereas the model zoo of ImageNet is dominated by ones from\npublic sources."
+  },
+  {
+   "bid": "b00479",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 24,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00480",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 24,
+   "text": "(a) R2 of Acc-Acc."
+  },
+  {
+   "bid": "b00481",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 24,
+   "text": "(b) R2 of Rob-Rob."
+  },
+  {
+   "bid": "b00482",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 24,
+   "text": "Figure 16. The change of R2 under various dataset shifts as the models with lower overall performance are removed from",
+   "label": "Figure 16"
+  },
+  {
+   "bid": "b00483",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 24,
+   "text": "regression for CIFAR10 ℓ∞. Each row, with the filtering threshold labeled at the lead,\ncorresponds to a new filtered model zoo and the regression conducted it. ”NC” refers to\nNo Custom models, so all models are retrieved from either RobustBench or other published\nworks."
+  },
+  {
+   "bid": "b00484",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 25,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00485",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 25,
+   "text": "(a) R2 of Acc-Acc."
+  },
+  {
+   "bid": "b00486",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 25,
+   "text": "(b) R2 of Rob-Rob."
+  },
+  {
+   "bid": "b00487",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 25,
+   "text": "Figure 17. The change of R2 under various dataset shifts as the models with lower overall performance are removed from",
+   "label": "Figure 17"
+  },
+  {
+   "bid": "b00488",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 25,
+   "text": "regression for CIFAR10 ℓ2. Each row, with the filtering threshold labeled at the lead,\ncorresponds to a new filtered model zoo and the regression conducted it. ”NC” refers to\nNo Custom models, so all models are retrieved from either RobustBench or other published\nworks."
+  },
+  {
+   "bid": "b00489",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 26,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00490",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 26,
+   "text": "(a) R2 of ID seen vs. unforeseen robustness for CIFAR10 ℓ∞. (b) R2 ID seen vs.\nunforeseen robustness for CIFAR10 ℓ2."
+  },
+  {
+   "bid": "b00491",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 26,
+   "text": "Figure 18. The change of R2 under various threat shifts as the models with lower overall performance are removed from regression.",
+   "label": "Figure 18"
+  },
+  {
+   "bid": "b00492",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 26,
+   "text": "Each row, with the filtering threshold labeled at the lead, corresponds to a new\nfiltered model zoo and the regression conducted it. ”NC” refers to No Custom models, so\nall models are retrieved from either RobustBench or other published works."
+  },
+  {
+   "bid": "b00493",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00494",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "G. Methods for Improving OOD Adversarial Robustness"
+  },
+  {
+   "bid": "b00495",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "All models used in this analysis are retrieved from RobustBench or other published works\nto ensure they are well-trained by the techniques to be examined. The specific\nexperiment setting for each model can be found in its original paper."
+  },
+  {
+   "bid": "b00496",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Table 6. The effect of training with extra data on the OOD generalization of accuracy and robustness.",
+   "label": "Table 6"
+  },
+  {
+   "bid": "b00497",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Dataset Threat Training Model Extra ID OODd OODt"
+  },
+  {
+   "bid": "b00498",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Model Architecture Data Acc. Rob. Acc. Rob. EAcc. ERob. Rob. ERob."
+  },
+  {
+   "bid": "b00499",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "CIFAR10 Linf"
+  },
+  {
+   "bid": "b00500",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "- | 85.29 | 57.24 | 66.98 | 35.90 | -0.56 | 0.30 | 29.39 | -2.18 | Synthetic | 88.74 | 66.24 | 70.68 | 42.76 | -0.08 | 0.74 | 33.65 | -2.13 | Real | 91.10 | 66.03 | 73.24 | 42.58 | 0.26 | 0.71 | 34.00 | -1.67"
+  },
+  {
+   "bid": "b00501",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "(Gowal et al., 2021a) WideResNet70-16"
+  },
+  {
+   "bid": "b00502",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Table 7. The effect of data augmentation on the OOD generalization of accuracy and robustness. The results reported in Figure 7b",
+   "label": "Table 7"
+  },
+  {
+   "bid": "b00503",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "are the mean of the results on ViT and WideResNets."
+  },
+  {
+   "bid": "b00504",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Dataset Threat Training Model Data ID OODd OODt"
+  },
+  {
+   "bid": "b00505",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Model Architecture Augmentation Acc. Rob. Acc. Rob. EAcc. ERob. Rob. ERob."
+  },
+  {
+   "bid": "b00506",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "ViT-B"
+  },
+  {
+   "bid": "b00507",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "RandomCrop | 83.23 | 47.02 | 66.48 | 28.85 | 0.86 | 0.54 | 27.36 | 0.57 | Cutout | 84.22 | 49.57 | 67.23 | 30.68 | 0.69 | 0.56 | 29.74 | 1.75 | CutMix | 80.92 | 47.45 | 63.93 | 29.89 | 0.48 | 1.27 | 30.48 | 3.49 | TrivialAugment | 80.33 | 46.61 | 64.59 | 29.56 | 1.69 | 1.54 | 30.40 | 3.80 | AutoAugment | 82.75 | 48.11 | 65.89 | 29.78 | 0.73 | 0.69 | 30.90 | 3.60 | IDBH | 86.92 | 51.55 | 70.51 | 32.08 | 1.45 | 0.54 | 30.59 | 1.68"
+  },
+  {
+   "bid": "b00508",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "CIFAR10 Linf"
+  },
+  {
+   "bid": "b00509",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "(Li & Spratling, 2023c)"
+  },
+  {
+   "bid": "b00510",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "WideResNet34-10"
+  },
+  {
+   "bid": "b00511",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "RandomCrop | 86.52 | 52.42 | 68.11 | 31.55 | -0.58 | -0.61 | 26.47 | -2.84 | Cutout | 86.77 | 53.31 | 68.40 | 31.03 | -0.53 | -1.76 | 27.00 | -2.74 | CutMix | 87.41 | 53.89 | 68.97 | 31.71 | -0.55 | -1.50 | 28.50 | -1.50 | TrivialAugment | 86.98 | 54.18 | 69.85 | 32.94 | 0.73 | -0.47 | 28.62 | -1.52 | AutoAugment | 87.93 | 55.10 | 70.05 | 32.17 | 0.04 | -1.90 | 29.06 | -1.51 | IDBH | 88.62 | 55.56 | 70.96 | 32.99 | 0.30 | -1.41 | 28.58 | -2.21"
+  },
+  {
+   "bid": "b00512",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Table 8. The effect of model architecture on the OOD generalization of accuracy and robustness.",
+   "label": "Table 8"
+  },
+  {
+   "bid": "b00513",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Dataset Threat Training Model Model ID OODd OODt"
+  },
+  {
+   "bid": "b00514",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "Model Architecture Size (M) Acc. Rob. Acc. Rob. EAcc. ERob. Rob. ERob."
+  },
+  {
+   "bid": "b00515",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "ImageNet ℓ∞ (Liu et al., 2023)"
+  },
+  {
+   "bid": "b00516",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 27,
+   "text": "ResNet152 | 60.19 | 70.92 | 43.62 | 34.43 | 14.13 | -1.71 | -1.26 | 17.23 | -3.47 | ConvNeXt-B | 88.59 | 76.70 | 56.02 | 43.06 | 21.74 | 1.03 | 0.33 | 26.97 | -0.63 | ViT-B | 86.57 | 72.84 | 45.90 | 39.88 | 18.01 | 1.78 | 1.51 | 22.95 | 0.98 | Swin-B | 87.77 | 76.16 | 56.26 | 42.58 | 21.45 | 1.10 | -0.07 | 27.02 | -0.72"
+  },
+  {
+   "bid": "b00517",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00518",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Table 9. The effect of model size on the OOD generalization of accuracy and robustness. The results reported in Figure 7d are averaged",
+   "label": "Table 9"
+  },
+  {
+   "bid": "b00519",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "over three architectures at the corresponding relatively model size. For example, the\nresult of ”small” is averaged over WideResNet28-10, ResNet50 and ConvNeXt-S-ConvStem."
+  },
+  {
+   "bid": "b00520",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Dataset Threat Training Model Model ID OODd OODt"
+  },
+  {
+   "bid": "b00521",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Model Architecture Size Acc. Rob. Acc. Rob. EAcc. ERob. Rob. ERob."
+  },
+  {
+   "bid": "b00522",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "CIFAR10 ℓ∞"
+  },
+  {
+   "bid": "b00523",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "WideResNet28-10 | 36.48 | 87.33 | 60.88 | 69.35 | 38.54 | -0.10 | 0.35 | 33.63 | 0.36 | WideResNet70-16 | 266.80 | 88.54 | 64.33 | 70.62 | 41.01 | 0.04 | 0.35 | 34.12 | -0.76 | WideResNet106-16 | 415.48 | 88.50 | 64.82 | 70.65 | 41.43 | 0.11 | 0.42 | 33.90 | -1.22"
+  },
+  {
+   "bid": "b00524",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "(Rebuffi et al., 2021)"
+  },
+  {
+   "bid": "b00525",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "ImageNet ℓ∞"
+  },
+  {
+   "bid": "b00526",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "ResNet50 | 25.56 | 65.02 | 32.02 | 28.43 | 9.23 | -1.68 | -0.53 | 13.71 | -0.52 | ResNet101 | 44.55 | 68.34 | 39.76 | 31.74 | 12.44 | -1.76 | -1.08 | 16.82 | -1.72 | ResNet152 | 60.19 | 70.92 | 43.62 | 34.43 | 14.13 | -1.71 | -1.26 | 17.23 | -3.47"
+  },
+  {
+   "bid": "b00527",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "(Liu et al., 2023)"
+  },
+  {
+   "bid": "b00528",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "ImageNet ℓ∞"
+  },
+  {
+   "bid": "b00529",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "ConvNeXt-S-ConvStem | 50.26 | 74.08 | 52.66 | 39.55 | 19.35 | 0.19 | -0.42 | 26.87 | 1.14 | ConvNeXt-B-ConvStem | 88.75 | 75.88 | 56.24 | 42.29 | 21.77 | 1.10 | 0.26 | 27.89 | 0.16 | ConvNeXt-L-ConvStem | 198.13 | 77.00 | 57.82 | 44.05 | 23.09 | 1.71 | 0.80 | 27.98 | -0.63"
+  },
+  {
+   "bid": "b00530",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "(Singh et al., 2023)"
+  },
+  {
+   "bid": "b00531",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Table 10. The effect of different adversarial training methods on the OOD generalization of accuracy and robustness.",
+   "label": "Table 10"
+  },
+  {
+   "bid": "b00532",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Dataset Threat Training ID OODd OODt"
+  },
+  {
+   "bid": "b00533",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "Acc. Rob. Acc. Rob. EAcc. ERob. Rob. ERob."
+  },
+  {
+   "bid": "b00534",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "PGD | (Li | & | Spratling, | 2023c) | 86.52 | 52.42 | 68.11 | 31.55 | -0.58 | -0.61 | 26.47 | -2.84 | VR-ℓ∞(Dai | et | al., | 2022) | 72.72 | 49.92 | 56.12 | 31.84 | 0.34 | 1.47 | 34.70 | 6.55"
+  },
+  {
+   "bid": "b00535",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "PGD | (Rice | et | al., | 2020) | 85.34 | 53.52 | 66.46 | 32.07 | -1.12 | -0.88 | 27.89 | -1.94 | HE | (Pang | et | al., | 2020) | 85.14 | 53.84 | 66.96 | 32.45 | -0.43 | -0.72 | 46.20 | 16.22"
+  },
+  {
+   "bid": "b00536",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "CIFAR10 ℓ∞"
+  },
+  {
+   "bid": "b00537",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "PGD | (locally-trained) | 80.44 | 38.98 | 62.40 | 22.18 | -0.60 | -0.39 | 21.77 | -1.27 | MMA | (Ding | et | al., | 2020) | 84.37 | 41.86 | 68.22 | 24.65 | 1.54 | 0.02 | 35.12 | 10.74"
+  },
+  {
+   "bid": "b00538",
+   "kind": "table",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 28,
+   "text": "PGD | Gowal | et | al. | (2021a) | 91.10 | 66.03 | 73.24 | 42.58 | 0.26 | 0.71 | 34.00 | -1.67 | AS | (Bai | et | al., | 2023) | 95.23 | 69.50 | 79.09 | 43.32 | 2.25 | -1.03 | 46.71 | 9.41"
+  },
+  {
+   "bid": "b00539",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 29,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00540",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 29,
+   "text": "H. Plots of ID-OOD Correlation per Dataset Shift"
+  },
+  {
+   "bid": "b00541",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 29,
+   "text": "Figure 19. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 19"
+  },
+  {
+   "bid": "b00542",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 29,
+   "text": "CIFAR10 ℓ∞AT models."
+  },
+  {
+   "bid": "b00543",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 30,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00544",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 30,
+   "text": "Figure 20. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 20"
+  },
+  {
+   "bid": "b00545",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 30,
+   "text": "CIFAR10 ℓ∞AT models."
+  },
+  {
+   "bid": "b00546",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 31,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00547",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 31,
+   "text": "Figure 21. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 21"
+  },
+  {
+   "bid": "b00548",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 31,
+   "text": "CIFAR10 ℓ∞AT models."
+  },
+  {
+   "bid": "b00549",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 32,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00550",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 32,
+   "text": "Figure 22. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 22"
+  },
+  {
+   "bid": "b00551",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 32,
+   "text": "CIFAR10 ℓ2 AT models."
+  },
+  {
+   "bid": "b00552",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 33,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00553",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 33,
+   "text": "Figure 23. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 23"
+  },
+  {
+   "bid": "b00554",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 33,
+   "text": "CIFAR10 ℓ2 AT models."
+  },
+  {
+   "bid": "b00555",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 34,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00556",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 34,
+   "text": "Figure 24. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 24"
+  },
+  {
+   "bid": "b00557",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 34,
+   "text": "CIFAR10 ℓ2 AT models."
+  },
+  {
+   "bid": "b00558",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 35,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00559",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 35,
+   "text": "Figure 25. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 25"
+  },
+  {
+   "bid": "b00560",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 35,
+   "text": "ImageNet ℓ∞AT models."
+  },
+  {
+   "bid": "b00561",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 36,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00562",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 36,
+   "text": "Figure 26. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 26"
+  },
+  {
+   "bid": "b00563",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 36,
+   "text": "ImageNet ℓ∞AT models."
+  },
+  {
+   "bid": "b00564",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 37,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00565",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 37,
+   "text": "Figure 27. Correlation between ID accuracy and OOD accuracy (odd rows); ID robustness and OOD robustness (even rows) for",
+   "label": "Figure 27"
+  },
+  {
+   "bid": "b00566",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 37,
+   "text": "ImageNet ℓ∞AT models."
+  },
+  {
+   "bid": "b00567",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 38,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00568",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 38,
+   "text": "I. Plots of ID-OOD Correlation per Threat Shift"
+  },
+  {
+   "bid": "b00569",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 38,
+   "text": "Figure 28. Correlation between seen and unforeseen robustness on ID data for CIFAR10 ℓ∞AT models.",
+   "label": "Figure 28"
+  },
+  {
+   "bid": "b00570",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 39,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00571",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 39,
+   "text": "Figure 29. Correlation between seen and unforeseen robustness on ID data for CIFAR10 ℓ2 AT models.",
+   "label": "Figure 29"
+  },
+  {
+   "bid": "b00572",
+   "kind": "text",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 40,
+   "text": "OODRobustBench: a benchmark and large-scale analysis of adversarial robustness under\ndistribution shift"
+  },
+  {
+   "bid": "b00573",
+   "kind": "caption",
+   "section": "2. Using the best hyperparameter choice, we train one model with PGD-SCORE, three with TRADES, and three with TRADES-SCORE. For TRADES and TRADES-SCORE, we take their β parameter from 0.1, 0.3, 1.0.",
+   "page": 40,
+   "text": "Figure 30. Correlation between seen and unforeseen robustness on ID data for ImageNet ℓ∞AT models.",
+   "label": "Figure 30"
+  }
+ ]
+}

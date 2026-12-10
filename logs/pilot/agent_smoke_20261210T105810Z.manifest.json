@@ -1,0 +1,50 @@
+{
+  "method": "agent",
+  "tag": "smoke",
+  "started_at": "2026-12-10T10:58:10.813760+00:00",
+  "finished_at": "2026-12-10T10:58:19.052713+00:00",
+  "elapsed_seconds": 8.239,
+  "backend": "deepseek",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "arguments": {
+    "input": ".tmp/one_claim.jsonl",
+    "output": ".tmp/one_agent.jsonl",
+    "top_k": 12,
+    "baseline_top_k": 0,
+    "retrieval": "expanded",
+    "skip_self_check": false,
+    "caption_top_k": 2,
+    "max_blocks": 70,
+    "max_chars": 30000,
+    "max_workers": 1,
+    "temperature": 0
+  },
+  "input_sha256": "68b8d2865d496ba566c0f49694fd96f1d9b14c3c8faedfa1576303544c2d5c2b",
+  "output_sha256": "d76e3d4cc3866048e8f0dc5e5f257b90795498e33c56c8d53849a3b640b2a20a",
+  "audit_log": "logs\\agent_smoke_20261210T105810Z.jsonl",
+  "prompt_sha256": {
+    "baseline_system.md": "f7c1e066de60e8bd5d2231305b482663ff5ce3f889ee0eaf2b3252649ffbbb93",
+    "verification_system.md": "70c06b4f46361f28bcf988b783f25bf479bac011ee077365e000e5869286dd19",
+    "self_check_system.md": "32c6fe1c5d953d4ebc870c7740d3bf12de5cb396ef618994498849ff9c1a4c89"
+  },
+  "n_records": 1,
+  "usage_totals": {
+    "input_tokens": 8955,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1396
+  },
+  "per_record": [
+    {
+      "instance_id": "ctbench_c01_method_coverage",
+      "usage": {
+        "input_tokens": 8955,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 1396
+      },
+      "seconds": 8.236
+    }
+  ]
+}

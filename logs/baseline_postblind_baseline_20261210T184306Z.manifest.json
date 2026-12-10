@@ -1,0 +1,208 @@
+{
+  "method": "baseline",
+  "tag": "postblind_baseline",
+  "started_at": "2026-12-10T18:43:06.780434+00:00",
+  "finished_at": "2026-12-10T18:43:26.727567+00:00",
+  "elapsed_seconds": 19.947,
+  "backend": "deepseek",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "arguments": {
+    "input": "data/submission/inputs.jsonl",
+    "output": "outputs/llm_raw_postblind.jsonl",
+    "top_k": 12,
+    "baseline_top_k": 0,
+    "retrieval": "expanded",
+    "skip_self_check": false,
+    "caption_top_k": 2,
+    "max_blocks": 70,
+    "max_chars": 30000,
+    "max_workers": 4,
+    "temperature": 0
+  },
+  "input_sha256": "52b968d6219578e9b36fbaff488b36ff6b653459a0c58e71256ec8b4373e44b8",
+  "output_sha256": "b15425d0de11aec35a52f907d6c1a7accc965fd2f26f23733de06a94d3f81d46",
+  "audit_log": "logs\\baseline_postblind_baseline_20261210T184306Z.jsonl",
+  "prompt_sha256": {
+    "baseline_system.md": "7da4985912959b463f8916949633f22feb4c21fdf3650d8ca78913b57110972e",
+    "verification_system.md": "ed08137be8fab35dc742543663daf44cb6adb06c5de017ce295f16f3d4392cdc",
+    "self_check_system.md": "32c6fe1c5d953d4ebc870c7740d3bf12de5cb396ef618994498849ff9c1a4c89"
+  },
+  "n_records": 12,
+  "usage_totals": {
+    "input_tokens": 2391,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 537728,
+    "output_tokens": 13428
+  },
+  "per_record": [
+    {
+      "instance_id": "ctbench_c01_method_coverage",
+      "usage": {
+        "input_tokens": 213,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40832,
+        "output_tokens": 1857,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 1709
+        }
+      },
+      "seconds": 8.498
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified",
+      "usage": {
+        "input_tokens": 205,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40832,
+        "output_tokens": 2139,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 2029
+        }
+      },
+      "seconds": 8.936
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction",
+      "usage": {
+        "input_tokens": 223,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40832,
+        "output_tokens": 1515,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 1402
+        }
+      },
+      "seconds": 7.401
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy",
+      "usage": {
+        "input_tokens": 213,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40832,
+        "output_tokens": 1883,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 1776
+        }
+      },
+      "seconds": 8.384
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes",
+      "usage": {
+        "input_tokens": 209,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40832,
+        "output_tokens": 459,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 346
+        }
+      },
+      "seconds": 2.875
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds",
+      "usage": {
+        "input_tokens": 185,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 40960,
+        "output_tokens": 497,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 377
+        }
+      },
+      "seconds": 8.702
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage",
+      "usage": {
+        "input_tokens": 169,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 575,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 475
+        }
+      },
+      "seconds": 3.82
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale",
+      "usage": {
+        "input_tokens": 170,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 1234,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 1119
+        }
+      },
+      "seconds": 5.761
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop",
+      "usage": {
+        "input_tokens": 200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 1132,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 1019
+        }
+      },
+      "seconds": 5.845
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop",
+      "usage": {
+        "input_tokens": 178,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 1037,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 948
+        }
+      },
+      "seconds": 5.496
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+      "usage": {
+        "input_tokens": 226,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 482,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 355
+        }
+      },
+      "seconds": 2.69
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement",
+      "usage": {
+        "input_tokens": 200,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 48768,
+        "output_tokens": 618,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 513
+        }
+      },
+      "seconds": 3.777
+    }
+  ]
+}

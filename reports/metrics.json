@@ -1,0 +1,350 @@
+{
+  "gold": "data/submission/final_annotations.jsonl",
+  "methods": {
+    "llm_raw": {
+      "n": 12,
+      "verdict_correct": 11,
+      "verdict_accuracy": 0.9166666666666666,
+      "macro_f1_present_gold_classes": 0.4782608695652174,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9166666666666666,
+          "recall": 1.0,
+          "f1": 0.9565217391304348
+        },
+        "overclaimed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 25,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.9615384615384616,
+        "recall": 0.8064516129032258,
+        "f1": 0.8771929824561403,
+        "exact_set_matches": 6,
+        "exact_set_accuracy": 0.5,
+        "mean_cited_blocks": 2.1666666666666665
+      },
+      "verdict_errors": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "gold": "overclaimed",
+          "predicted": "warranted"
+        }
+      ],
+      "evidence_misses": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "missing": [
+            "b00074"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "missing": [
+            "b00106"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c06_unstable_neuron_bounds",
+          "missing": [
+            "b00426",
+            "b00427"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c02_evaluation_scale",
+          "missing": [],
+          "extra": [
+            "b00010"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c03_average_robustness_drop",
+          "missing": [
+            "b00055"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+          "missing": [
+            "b00097"
+          ],
+          "extra": []
+        }
+      ],
+      "path": "data/submission/llm_raw.jsonl"
+    },
+    "llm_corrected": {
+      "n": 12,
+      "verdict_correct": 12,
+      "verdict_accuracy": 1.0,
+      "macro_f1_present_gold_classes": 1.0,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "overclaimed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_set_matches": 12,
+        "exact_set_accuracy": 1.0,
+        "mean_cited_blocks": 2.5833333333333335
+      },
+      "verdict_errors": [],
+      "evidence_misses": [],
+      "path": "data/submission/llm_corrected.jsonl"
+    },
+    "agent_raw": {
+      "n": 12,
+      "verdict_correct": 11,
+      "verdict_accuracy": 0.9166666666666666,
+      "macro_f1_present_gold_classes": 0.4782608695652174,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9166666666666666,
+          "recall": 1.0,
+          "f1": 0.9565217391304348
+        },
+        "overclaimed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 27,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.9310344827586207,
+        "recall": 0.8709677419354839,
+        "f1": 0.9,
+        "exact_set_matches": 6,
+        "exact_set_accuracy": 0.5,
+        "mean_cited_blocks": 2.4166666666666665
+      },
+      "verdict_errors": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "gold": "overclaimed",
+          "predicted": "warranted"
+        }
+      ],
+      "evidence_misses": [
+        {
+          "instance_id": "ctbench_c02_mnist_taps_certified",
+          "missing": [],
+          "extra": [
+            "b00065"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "missing": [
+            "b00074"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "missing": [
+            "b00106"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c03_average_robustness_drop",
+          "missing": [
+            "b00055"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c04_gaussian_noise_drop",
+          "missing": [],
+          "extra": [
+            "b00059"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+          "missing": [
+            "b00097"
+          ],
+          "extra": []
+        }
+      ],
+      "path": "data/submission/agent_raw.jsonl"
+    },
+    "agent_corrected": {
+      "n": 12,
+      "verdict_correct": 12,
+      "verdict_accuracy": 1.0,
+      "macro_f1_present_gold_classes": 1.0,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "overclaimed": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_set_matches": 12,
+        "exact_set_accuracy": 1.0,
+        "mean_cited_blocks": 2.5833333333333335
+      },
+      "verdict_errors": [],
+      "evidence_misses": [],
+      "path": "data/submission/agent_corrected.jsonl"
+    }
+  },
+  "human_corrections": {
+    "llm_corrected": {
+      "records": 12,
+      "records_with_changes": 6,
+      "changed_ids": [
+        "ctbench_c03_relative_error_reduction",
+        "ctbench_c05_shared_mistakes",
+        "ctbench_c06_unstable_neuron_bounds",
+        "oodrobust_c02_evaluation_scale",
+        "oodrobust_c03_average_robustness_drop",
+        "oodrobust_c05_ood_robustness_upper_limits"
+      ],
+      "mean_human_minutes": 4.916666666666667,
+      "total_human_minutes": 59.0
+    },
+    "agent_corrected": {
+      "records": 12,
+      "records_with_changes": 6,
+      "changed_ids": [
+        "ctbench_c02_mnist_taps_certified",
+        "ctbench_c03_relative_error_reduction",
+        "ctbench_c05_shared_mistakes",
+        "oodrobust_c03_average_robustness_drop",
+        "oodrobust_c04_gaussian_noise_drop",
+        "oodrobust_c05_ood_robustness_upper_limits"
+      ],
+      "mean_human_minutes": 2.8333333333333335,
+      "total_human_minutes": 34.0
+    }
+  }
+}

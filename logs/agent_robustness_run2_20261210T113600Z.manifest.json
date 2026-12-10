@@ -1,0 +1,280 @@
+{
+  "method": "agent",
+  "tag": "robustness_run2",
+  "started_at": "2026-12-10T11:36:00.746216+00:00",
+  "finished_at": "2026-12-10T11:37:04.893211+00:00",
+  "elapsed_seconds": 64.147,
+  "backend": "deepseek",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "arguments": {
+    "input": "data/robustness/inputs.jsonl",
+    "output": "data/robustness/predictions_repeat2.jsonl",
+    "top_k": 12,
+    "baseline_top_k": 0,
+    "retrieval": "expanded",
+    "skip_self_check": false,
+    "caption_top_k": 2,
+    "max_blocks": 70,
+    "max_chars": 30000,
+    "max_workers": 4,
+    "temperature": 0
+  },
+  "input_sha256": "9c02d870597bcb2e3c2ad8da095cd35dab901fdcbe9ea1918e54e631898819af",
+  "output_sha256": "1acc77b0b5a3877689470f6e5f4808c776f066f49ea75ca174d3063aafceb7c9",
+  "audit_log": "logs\\agent_robustness_run2_20261210T113600Z.jsonl",
+  "prompt_sha256": {
+    "baseline_system.md": "7da4985912959b463f8916949633f22feb4c21fdf3650d8ca78913b57110972e",
+    "verification_system.md": "ed08137be8fab35dc742543663daf44cb6adb06c5de017ce295f16f3d4392cdc",
+    "self_check_system.md": "32c6fe1c5d953d4ebc870c7740d3bf12de5cb396ef618994498849ff9c1a4c89"
+  },
+  "n_records": 24,
+  "usage_totals": {
+    "input_tokens": 19685,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 225279,
+    "output_tokens": 47430
+  },
+  "per_record": [
+    {
+      "instance_id": "ctbench_c01_method_coverage_paraphrase",
+      "usage": {
+        "input_tokens": 1051,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7936,
+        "output_tokens": 1495
+      },
+      "seconds": 8.064
+    },
+    {
+      "instance_id": "ctbench_c01_method_coverage_format",
+      "usage": {
+        "input_tokens": 1060,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8192,
+        "output_tokens": 1609
+      },
+      "seconds": 7.955
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified_paraphrase",
+      "usage": {
+        "input_tokens": 1004,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 3856
+      },
+      "seconds": 18.928
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified_format",
+      "usage": {
+        "input_tokens": 1184,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 5606
+      },
+      "seconds": 25.233
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction_paraphrase",
+      "usage": {
+        "input_tokens": 793,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9856,
+        "output_tokens": 3686
+      },
+      "seconds": 17.542
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction_format",
+      "usage": {
+        "input_tokens": 888,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 2949
+      },
+      "seconds": 16.35
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy_paraphrase",
+      "usage": {
+        "input_tokens": 854,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 6144,
+        "output_tokens": 3572
+      },
+      "seconds": 17.967
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy_format",
+      "usage": {
+        "input_tokens": 1455,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10624,
+        "output_tokens": 5365
+      },
+      "seconds": 23.642
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes_paraphrase",
+      "usage": {
+        "input_tokens": 811,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 1948
+      },
+      "seconds": 11.42
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes_format",
+      "usage": {
+        "input_tokens": 805,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 3010
+      },
+      "seconds": 20.112
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds_paraphrase",
+      "usage": {
+        "input_tokens": 859,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9216,
+        "output_tokens": 1151
+      },
+      "seconds": 5.241
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds_format",
+      "usage": {
+        "input_tokens": 858,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 6912,
+        "output_tokens": 3608
+      },
+      "seconds": 17.936
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage_paraphrase",
+      "usage": {
+        "input_tokens": 637,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9984,
+        "output_tokens": 532
+      },
+      "seconds": 4.186
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage_format",
+      "usage": {
+        "input_tokens": 682,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 550
+      },
+      "seconds": 3.267
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale_paraphrase",
+      "usage": {
+        "input_tokens": 819,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7679,
+        "output_tokens": 474
+      },
+      "seconds": 3.769
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale_format",
+      "usage": {
+        "input_tokens": 510,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8704,
+        "output_tokens": 527
+      },
+      "seconds": 4.406
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop_paraphrase",
+      "usage": {
+        "input_tokens": 816,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 2011
+      },
+      "seconds": 10.433
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop_format",
+      "usage": {
+        "input_tokens": 527,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 11392,
+        "output_tokens": 1444
+      },
+      "seconds": 8.389
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop_paraphrase",
+      "usage": {
+        "input_tokens": 495,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 596
+      },
+      "seconds": 4.399
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop_format",
+      "usage": {
+        "input_tokens": 489,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 580
+      },
+      "seconds": 4.572
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits_paraphrase",
+      "usage": {
+        "input_tokens": 749,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 621
+      },
+      "seconds": 4.603
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits_format",
+      "usage": {
+        "input_tokens": 844,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 754
+      },
+      "seconds": 4.434
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement_paraphrase",
+      "usage": {
+        "input_tokens": 720,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9344,
+        "output_tokens": 722
+      },
+      "seconds": 3.81
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement_format",
+      "usage": {
+        "input_tokens": 775,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 764
+      },
+      "seconds": 4.606
+    }
+  ]
+}

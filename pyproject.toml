@@ -1,0 +1,9 @@
+[project]
+name = "sciaudit-student"
+version = "0.1.0"
+description = "Evidence-grounded scientific claim verification project"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

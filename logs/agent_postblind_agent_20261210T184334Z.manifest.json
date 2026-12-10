@@ -1,0 +1,160 @@
+{
+  "method": "agent",
+  "tag": "postblind_agent",
+  "started_at": "2026-12-10T18:43:34.347731+00:00",
+  "finished_at": "2026-12-10T18:44:10.676752+00:00",
+  "elapsed_seconds": 36.328,
+  "backend": "deepseek",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "arguments": {
+    "input": "data/submission/inputs.jsonl",
+    "output": "outputs/agent_raw_postblind.jsonl",
+    "top_k": 12,
+    "baseline_top_k": 0,
+    "retrieval": "expanded",
+    "skip_self_check": false,
+    "caption_top_k": 2,
+    "max_blocks": 70,
+    "max_chars": 30000,
+    "max_workers": 3,
+    "temperature": 0
+  },
+  "input_sha256": "52b968d6219578e9b36fbaff488b36ff6b653459a0c58e71256ec8b4373e44b8",
+  "output_sha256": "f20011c24899d0b7903477d9e0cf0a6bfeac7375a30d50ef4e1a8f3de368c9b7",
+  "audit_log": "logs\\agent_postblind_agent_20261210T184334Z.jsonl",
+  "prompt_sha256": {
+    "baseline_system.md": "7da4985912959b463f8916949633f22feb4c21fdf3650d8ca78913b57110972e",
+    "verification_system.md": "ed08137be8fab35dc742543663daf44cb6adb06c5de017ce295f16f3d4392cdc",
+    "self_check_system.md": "32c6fe1c5d953d4ebc870c7740d3bf12de5cb396ef618994498849ff9c1a4c89"
+  },
+  "n_records": 12,
+  "usage_totals": {
+    "input_tokens": 9468,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 108794,
+    "output_tokens": 22620
+  },
+  "per_record": [
+    {
+      "instance_id": "ctbench_c01_method_coverage",
+      "usage": {
+        "input_tokens": 1046,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7936,
+        "output_tokens": 1336
+      },
+      "seconds": 6.664
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified",
+      "usage": {
+        "input_tokens": 966,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9212,
+        "output_tokens": 3591
+      },
+      "seconds": 15.085
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction",
+      "usage": {
+        "input_tokens": 711,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9982,
+        "output_tokens": 7177
+      },
+      "seconds": 28.53
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy",
+      "usage": {
+        "input_tokens": 888,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 2979
+      },
+      "seconds": 12.082
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes",
+      "usage": {
+        "input_tokens": 716,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9856,
+        "output_tokens": 1542
+      },
+      "seconds": 7.99
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds",
+      "usage": {
+        "input_tokens": 926,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 6400,
+        "output_tokens": 1849
+      },
+      "seconds": 8.191
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage",
+      "usage": {
+        "input_tokens": 1077,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9216,
+        "output_tokens": 619
+      },
+      "seconds": 3.988
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale",
+      "usage": {
+        "input_tokens": 606,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7936,
+        "output_tokens": 506
+      },
+      "seconds": 3.377
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop",
+      "usage": {
+        "input_tokens": 556,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 916
+      },
+      "seconds": 4.914
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop",
+      "usage": {
+        "input_tokens": 671,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8960,
+        "output_tokens": 636
+      },
+      "seconds": 3.667
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+      "usage": {
+        "input_tokens": 667,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9344,
+        "output_tokens": 764
+      },
+      "seconds": 4.671
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement",
+      "usage": {
+        "input_tokens": 638,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 705
+      },
+      "seconds": 4.315
+    }
+  ]
+}

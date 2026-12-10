@@ -1,0 +1,4742 @@
+{
+ "paper_id": "CTBENCH_2025",
+ "title": "CTBench: A Library and Benchmark for Certified Training",
+ "source": {
+  "url": "https://proceedings.mlr.press/v267/mao25a.html",
+  "authors": [
+   "Yuhao Mao",
+   "Stefan Balauca",
+   "Martin Vechev"
+  ],
+  "year": 2025,
+  "venue": "Proceedings of the 42nd International Conference on Machine Learning, PMLR 267, 2025, pp. 42984-43010",
+  "pool_number": 3,
+  "pool_priority": "P1",
+  "pool_source_url": "https://docs.google.com/spreadsheets/d/1wZ6Q3-pDKXVAfmEyQ-QRANzLvHAuafJGuNlCPaq-bO4/edit?usp=sharing",
+  "license": "CC BY 4.0",
+  "license_url": "https://proceedings.mlr.press/pmlr-license-agreement.html"
+ },
+ "blocks": [
+  {
+   "bid": "b00001",
+   "kind": "heading",
+   "section": "CTBENCH: A Library and Benchmark for Certified Training",
+   "page": 1,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00002",
+   "kind": "heading",
+   "section": "Yuhao Mao 1 Stefan Balauca 2 Martin Vechev 1",
+   "page": 1,
+   "text": "Yuhao Mao 1 Stefan Balauca 2 Martin Vechev 1"
+  },
+  {
+   "bid": "b00003",
+   "kind": "heading",
+   "section": "Abstract",
+   "page": 1,
+   "text": "Abstract"
+  },
+  {
+   "bid": "b00004",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "established itself as an important research area. While initially the community focused\non heuristic methods to craft adversarial examples and defenses against them, it turned\nout that such defenses are often brittle and can be evaded by adaptive adversaries\n(Athalye et al., 2018; Tramèr et al., 2020). Thus, neural network certification has\nemerged as a method for providing provable guarantees on the robustness of a given\nnetwork (Gehr et al., 2018; Wong & Kolter, 2018; Zhang et al., 2018; Singh et al.,\n2019)."
+  },
+  {
+   "bid": "b00005",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "Two families of neural network certification methods have been proposed: complete\nmethods (Katz et al., 2017; Tjeng et al., 2019) which compute the exact bounds but are\nextremely computationally expensive, and convex-relaxation based methods (Zhang et al.,\n2018; Singh et al., 2019) which are more scalable but provide approximate bounds.\nStateof-the-art (SOTA) verifiers (Xu et al., 2021; Ferrari et al., 2022; Zhang et al.,\n2022) combine both approaches, by using convex relaxations to speed up the solving of\ncomplete methods via Branch-and-Bound (Bunel et al., 2020)."
+  },
+  {
+   "bid": "b00006",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "However, the scalability of neural network certification is still a major challenge\nsince the computational complexity of SOTA verifiers grows exponentially with network\nsize. To tackle this issue, certified training (Mirman et al., 2018; Gowal et al., 2018)\nwas proposed to train neural networks that are amenable to certification. Such methods\nare typically categorized into two groups: (1) training with a sound upper bound of the\nrobust loss (Gowal et al., 2018; Zhang et al., 2020; Shi et al., 2021), and (2) training\nwith an unsound surrogate loss that approximates the exact robust loss (Müller et al.,\n2023; Mao et al., 2023; De Palma et al., 2024). The latter group has been shown to be\nmore effective."
+  },
+  {
+   "bid": "b00007",
+   "kind": "text",
+   "section": "Abstract",
+   "page": 1,
+   "text": "Training certifiably robust neural networks is an important but challenging task. While\nmany algorithms for (deterministic) certified training have been proposed, they are\noften evaluated on different training schedules, certification methods, and\nsystematically under-tuned hyperparameters, making it difficult to compare their\nperformance. To address this challenge, we introduce CTBENCH, a unified library and a\nhigh-quality benchmark for certified training that evaluates all algorithms under fair\nsettings and systematically tuned hyperparameters. We show that (1) almost all\nalgorithms in CTBENCH surpass the corresponding reported performance in literature in\nthe magnitude of algorithmic improvements, thus establishing new state-of-the-art, and\n(2) the claimed advantage of recent algorithms drops significantly when we enhance the\noutdated baselines with a fair training schedule, a fair certification method and\nwell-tuned hyperparameters. Based on CTBENCH, we provide new insights into the current\nstate of certified training, including (1) certified models have less fragmented loss\nsurface, (2) certified models share many mistakes, (3) certified models have more sparse\nactivations, (4) reducing regularization cleverly is crucial for certified training\nespecially for large radii and (5) certified training has the potential to improve\noutof-distribution generalization. We are confident that CTBENCH will serve as a\nbenchmark and testbed for future research in certified training."
+  },
+  {
+   "bid": "b00008",
+   "kind": "heading",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "1. Introduction"
+  },
+  {
+   "bid": "b00009",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "As a crucial component of trustworthy artificial intelligence, adversarial robustness\n(Szegedy et al., 2014; Goodfellow et al., 2015), i.e., resilience to small input\nperturbations, has"
+  },
+  {
+   "bid": "b00010",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "1Department of Computer Science, ETH Zürich, Switzerland 2INSAIT, Sofia University \"St.\nKliment Ohridski\", Sofia, Bulgaria. Correspondence to: Yuhao Mao\n<yuhao.mao@inf.ethz.ch>."
+  },
+  {
+   "bid": "b00011",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "While certified training has made significant advances, there is currently no benchmark\nthat can be used to fairly evaluate the effectiveness of the different certified\ntraining methods. Specifically, the literature often compares against previous methods\nusing quoted numbers due to high computational costs, although the verifier and\ncertification budget differ. These unfair comparisons ultimately hinder the community\nfrom drawing reasonable conclusions on the effectiveness of certified training methods.\nIn addition, existing works systematically under-tune hyperparameters, in order to show\neffectiveness against baselines, thus establishing a weaker SOTA. Further, there is no\nunified codebase for these meth-"
+  },
+  {
+   "bid": "b00012",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 1,
+   "text": "Proceedings of the 42 nd International Conference on Machine Learning, Vancouver,\nCanada. PMLR 267, 2025. Copyright 2025 by the author(s)."
+  },
+  {
+   "bid": "b00013",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00014",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "7.2 Certiﬁed Error (%)"
+  },
+  {
+   "bid": "b00015",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "Literature Ours"
+  },
+  {
+   "bid": "b00016",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "6.6"
+  },
+  {
+   "bid": "b00017",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP 6.0"
+  },
+  {
+   "bid": "b00018",
+   "kind": "caption",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "Figure 1: Reduction in certified error on MNIST ϵ = 0.3 (lower is better).",
+   "label": "Figure 1"
+  },
+  {
+   "bid": "b00019",
+   "kind": "text",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "ods, making future development and comparison difficult."
+  },
+  {
+   "bid": "b00020",
+   "kind": "table",
+   "section": "1. Introduction",
+   "page": 2,
+   "text": "(Singh | et | al., | 2018), | and | Zhang | et | al. | (2020) | incorporate | linear | relaxations | (Zhang | et | al., | 2018; | Singh | et | al., | 2019). | While | these | approximations | are | more | precise | (Baader | et | al., | 2024; | Mao | et | al., | 2025), | they | often | lead | to | worse | training | results, | attributed | to | non-smoothness | (Lee | et | al., | 2021), | discontinuity | and | sensitivity | (Jovanovi´c | et | al., | 2022) | of | the | loss | surface. | Some | recent | work | (Balauca | et | al., | 2024) | aims | to | mitigate | these | problems, | however, | the | most | effective | training | approximation | is | still | the | least | precise | box | relaxation. | In | this | regard, | the | focus | of | the | community | has | shifted | towards | improving | IBP: | Shi | et | al. | (2021) | propose | a | new | regularization | and | initialization | paradigm | to | speed | up | IBP | training; | De | Palma | et | al. | (2022) | apply | IBP | regularization | to | make | adversarial | training | certifiable; | Müller | et | al. | (2023), | Mao | et | al. | (2023) | and | De | Palma | et | al. | (2024) | propose | unsound | but | more | effective | IBP-based | surrogate | losses | for | training; | Mao | et | al. | (2024) | propose | to | use | wider | models | instead | of | deeper | models | for | IBP-based | methods. | These | methods | achieve | universal | advantages | over | non-IBP-based | methods, | and | are | thus | the | focus | of | our | work."
+  },
+  {
+   "bid": "b00021",
+   "kind": "heading",
+   "section": "3. Background",
+   "page": 2,
+   "text": "3. Background"
+  },
+  {
+   "bid": "b00022",
+   "kind": "text",
+   "section": "3. Background",
+   "page": 2,
+   "text": "We now introduce the necessary background for our work, both concepts and training\nalgorithms."
+  },
+  {
+   "bid": "b00023",
+   "kind": "heading",
+   "section": "3.1. Training for Robustness",
+   "page": 2,
+   "text": "3.1. Training for Robustness"
+  },
+  {
+   "bid": "b00024",
+   "kind": "text",
+   "section": "3.1. Training for Robustness",
+   "page": 2,
+   "text": "We present the mathematical notations on adversarial and certified training here. We\nconsider a neural network classifier fθ(x) that estimates the log-probability of each\nclass and predicts the class with the highest estimated log-probability."
+  },
+  {
+   "bid": "b00025",
+   "kind": "text",
+   "section": "3.1. Training for Robustness",
+   "page": 2,
+   "text": "This work: a Unified Library and High-quality Benchmark for Certified Training We\naddress these challenges, for the first time unifying SOTA certified training methods\ninto a single codebase called CTBENCH. This enables a fair comparison between certified\ntraining methods and reestablishes a much stronger SOTA by fixing problematic\nimplementations and systematically tuning hyperparameters. As shown in Figure 1, these\nsteps lead to significant improvements uniformly. In addition, we show that the claimed\nadvantage of recent SOTA reduces significantly when we apply the same budget and\nhyperparameter tuning to all methods. Based on our released model checkpoints, we\nprovide an extensive analysis of the model properties, highlighting many new insights on\nits loss landscape, mistake patterns, regularization strength, model utilization, and\nout-of-distribution generalization. We are confident that CTBENCH will serve as a\nbenchmark and testbed for future work in certified training."
+  },
+  {
+   "bid": "b00026",
+   "kind": "heading",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "2. Related Work"
+  },
+  {
+   "bid": "b00027",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "We now briefly review works mostly related to ours."
+  },
+  {
+   "bid": "b00028",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "Adversarial Training A classifier fθ(x) is said to be adversarially robust with radius ϵ\nw.r.t. Lp perturbation if fθ(x + δ) = y for all ∥δ∥p ≤ϵ, where y is the ground truth\nlabel of x. Finding an adversarially robust classifier is formally defined to solve a\nmin-max problem θ = arg minθ Ex,y max∥δ∥p≤ϵ L(x + δ). In this regard, adversarial\ntraining solves the inner maximization problem by generating adversarial examples during\ntraining, and the outer minimization problem by optimizing the empirical loss of\nadversarial examples."
+  },
+  {
+   "bid": "b00029",
+   "kind": "table",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "Benchmarking | Certified | Robustness | Li | et | al. | (2023) | provides | the | first | benchmark | for | certified | robustness, | covering | not | only | deterministic | certified | training | but | also | randomized | certified | training | and | certification | methods. | However, | it | is | outdated | and | thus | provides | little | insight | into | the | current | SOTA | methods. | For | example, | it | reports | 89% | and | 51% | best | certified | accuracy | for | MNIST | ϵ | = | 0.3 | and | CIFAR-10 | ϵ | = | 2 | 255 | in | its | benchmark, | respectively, | while | recent | methods | have | achieved | more | than | 93% | and | 62% | (Müller | et | al., | 2023; | Mao | et | al., | 2023; | De | Palma | et | al., | 2024)."
+  },
+  {
+   "bid": "b00030",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "Certified Training DIFFAI (Mirman et al., 2018) and IBP (Gowal et al., 2018) apply box\nrelaxation to upper bound the worst-case loss for training. Efforts have been made\ntowards applying more precise approximations: Wong et al. (2018) and Balunovic & Vechev\n(2020) apply DEEPZ"
+  },
+  {
+   "bid": "b00031",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 2,
+   "text": "Certified Training A classifier fθ(x) is said to be certifiably robust if it is\nadversarially robust and there exists a sound verifier that certifies the robustness. A\nverifier typically computes an upper bound on the margin fi(x + δ) −fy(x + δ) and\ncertifies its robustness if the upper bound is negative for all i̸ = y. Certified\ntraining thus replaces the inner maximization problem with an upper bound and minimizes\nthe upper bound during training instead. Since existing certified training algorithms\nfocus solely on L∞distance, we only consider L∞perturbations"
+  },
+  {
+   "bid": "b00032",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00033",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "PGD IBP"
+  },
+  {
+   "bid": "b00034",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Legend"
+  },
+  {
+   "bid": "b00035",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Latent"
+  },
+  {
+   "bid": "b00036",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Output"
+  },
+  {
+   "bid": "b00037",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Input Space"
+  },
+  {
+   "bid": "b00038",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Space"
+  },
+  {
+   "bid": "b00039",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "Space"
+  },
+  {
+   "bid": "b00040",
+   "kind": "text",
+   "section": "2. Related Work",
+   "page": 3,
+   "text": "SABR TAPS MTL-IBP"
+  },
+  {
+   "bid": "b00041",
+   "kind": "heading",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "L = (1 −τ)LPGD"
+  },
+  {
+   "bid": "b00042",
+   "kind": "text",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "Forward Pass Gradient Ascent Box Relaxation"
+  },
+  {
+   "bid": "b00043",
+   "kind": "text",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "+τLIBP"
+  },
+  {
+   "bid": "b00044",
+   "kind": "caption",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "Figure 2: Conceptual overview of core algorithms built into CTBENCH.",
+   "label": "Figure 2"
+  },
+  {
+   "bid": "b00045",
+   "kind": "text",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "in this work and omit the distance type in the notation."
+  },
+  {
+   "bid": "b00046",
+   "kind": "text",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "extra-gradient method called EDAC, which remains one of the SOTA methods in adversarial\ntraining. These methods achieve good but uncertifiable adversarial robustness, hence we\nuse them as adversarial robustness baselines."
+  },
+  {
+   "bid": "b00047",
+   "kind": "text",
+   "section": "L = (1 −τ)LPGD",
+   "page": 3,
+   "text": "Metrics The main metric for certified training is certified accuracy, defined to be the\nratio of certifiably robust samples in the dataset; certified error is defined as one\nminus the certified accuracy. The ratio of correctly classified samples in the dataset\nis thus called natural accuracy. For reference, we include adversarial accuracy as well,\ndefined to be the ratio of adversarially robust samples in the dataset. We apply one of\nthe most widely used SOTA certification methods, MN-BAB (Ferrari et al., 2022), as the\nverifier. To compute adversarial accuracy, we apply the strong AUTOATTACK (Croce & Hein,\n2020) for adversarially trained models, and a combination of PGD attack and\nbranch-and-bound attack from MN-BAB for certifiably trained models. Both attacks have\nsimilar empirical strengths, with the latter being slightly stronger on models trained\nby certified training algorithms due to the completeness of the branch-and-bound attack."
+  },
+  {
+   "bid": "b00048",
+   "kind": "heading",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 3,
+   "text": "3.2. Algorithms in CTBENCH"
+  },
+  {
+   "bid": "b00049",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 3,
+   "text": "Now we briefly introduce the core algorithms built into CT- BENCH. Concepts behind them\nare visualized in Figure 2. A theoretical complexity analysis is provided in Table 11 in\nApp. C.6."
+  },
+  {
+   "bid": "b00050",
+   "kind": "table",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 3,
+   "text": "IBP | Interval | Bound | Propagation | (IBP) | (Mirman | et | al., | 2018; | Gowal | et | al., | 2018) | uses | interval | analysis | to | approximate | the | output | range | of | each | layer. | For | example, | for | the | toy | network | y | = | 2 | −ReLU(x1 | + | x2) | with | input | bounds | x1, | x2 | ∈[−1, | 1], | it | first | computes | the | output | range | of | the | first | layer | as | x1 | + | x2 | ∈[−1, | 1] | + | [−1, | 1] | ⊆[−2, | 2], | the | second | layer | as | ReLU([−2, | 2]) | ⊆[0, | 2] | and | then | final | layer | as | 2 | −[0, | 2] | ⊆[0, | 2], | thus | proving | y | ≥0 | for | all | possible | x1, | x2 | ∈[−1, | 1]. | Similarly, | IBP | computes | the | layer-wise | bounds | and | then | derives | an | upper | bound | of | the | worst-case | loss | based | on | the | output | bounds | of | the | final | layer. | To | stably | train | models | with | IBP, | Shi | et | al. | (2021) | propose | to | rescale | the | parameter | initialization | to | ensure | constant | growth | of | IBP | bounds | and | a | specialized | regularization | to | control | the | activation | status | of | neurons. | They | also | show | that | adding | a | batch | norm | (Ioffe | & | Szegedy, | 2015) | layer | before | every | ReLU | layer | can | improve | IBP | training. | These | training | tricks | are | adopted | by | every | IBP-based | method | introduced | below. | For | brevity, | we | refer | to | this | variant | as | IBP | in | the | rest | of | the | paper | unless | otherwise | stated, | since | it | improves | the | original | IBP | universally | with | tricks | that | facilitate | training."
+  },
+  {
+   "bid": "b00051",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 3,
+   "text": "CROWN-IBP CROWN-IBP (Zhang et al., 2020) tightens the imprecise interval analysis with\nlinear relaxations of ReLU layers based on IBP bounds and only solves the linear\nconstraints for the final layer output based on CROWN (Zhang et al., 2018), avoiding\nprohibitive costs during training. To further reduce the cost of solving the bounds for\neach class, Xu et al. (2020) propose a loss fusion trick to only solve for the final\nloss, thus reducing the asymptotic complexity by a factor equal to the number of\nclasses. For brevity, we refer to this variant as CROWN-IBP in the rest of the paper\nunless otherwise stated, since the original CROWN-IBP cannot scale to datasets with many\nclasses, such as TINYIMAGENET."
+  },
+  {
+   "bid": "b00052",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 3,
+   "text": "PGD and EDAC Projected Gradient Descent (PGD) (Madry et al., 2018) is the most widely\nrecognized adversarial training method. Starting from a randomly initialized point, PGD\nsolves the inner maximization problem by iteratively taking a step towards the gradient\nascent direction and clipping the solution into the valid perturbation set. Then, it\nuses the generated adversarial input x′ to lower bound the worst case loss as L(x′).\nCroce & Hein (2020) find that PGD-trained models remains effective against strong\nattacks, thus it is popular as an integrated part of many certified training methods\n(Müller et al., 2023; Mao et al., 2023; De Palma et al., 2024). To further improve\nadversarial robustness, Zhang et al. (2023) improves adversarial generalization via an"
+  },
+  {
+   "bid": "b00053",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 4,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00054",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 4,
+   "text": "regularization proposed by Shi et al. (2021) to improve certified training methods. The\nIBP initialization (Shi et al., 2021) is applied for every certified training method,\nwhile adversarial training is initialized with Kaiming uniform (He et al., 2015). Every\nmethod has a warmup phase where ϵ is increased from 0 to the target value and a\nfine-tuning phase where the model continues to train at the targeted ϵ to converge. The\nlearning rate is held constant during the warmup phase and decayed twice in the\nfine-tuning phase with a constant multiplier. We use CNN7 as the model architecture, in\nagreement with recent literature (Shi et al., 2021; Müller et al., 2023; Mao et al.,\n2023; De Palma et al., 2024)."
+  },
+  {
+   "bid": "b00055",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 4,
+   "text": "SABR Since IBP is often criticized for the increasingly strong regularization w.r.t.\ninput radius imposed on the neural network, SABR (Müller et al., 2023) proposes to use\nIBP only for a carefully chosen small box inside the original input box for IBP\ntraining. More specifically, it first conducts a PGD attack in the input domain to find\nan approximately worst-case input, and then takes the surrounding small box with radius\nλϵ around the found input as the input box for IBP training, where λ is a pre-defined\nratio. For exceptional cases (specifically CIFAR-10 ϵ = 2 255), SABR further shrinks the\noutput box of every ReLU towards zero by a pre-defined constant to further reduce the\nregularization."
+  },
+  {
+   "bid": "b00056",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 4,
+   "text": "TAPS and STAPS Observing that IBP relaxation error grows exponentially w.r.t. model\ndepth (Müller et al., 2023; Mao et al., 2024), TAPS (Mao et al., 2023) proposes to split\nthe network into two subparts, using IBP for the first subpart and PGD for the other.\nThis way, the over-approximation from IBP and the under-approximation from PGD partially\ncancel out, yielding a more precise approximation of the worst-case loss. Further, TAPS\nuses a separate PGD attack to estimate the bounds of every class to align better with\nthe certification objective. STAPS (Mao et al., 2023) combines TAPS with SABR by using\nthe adversarial small box for TAPS training, thus further reducing regularization."
+  },
+  {
+   "bid": "b00057",
+   "kind": "text",
+   "section": "3.2. Algorithms in CTBENCH",
+   "page": 4,
+   "text": "MTL-IBP De Palma et al. (2024) formalizes a family of surrogate loss functions that\ninterpolate between PGD and IBP training. We study MTL-IBP, one of the most effective\nalgorithms in this family. MTL-IBP linearly interpolates between PGD loss and IBP loss,\ni.e., L = (1 −τ)LPGD + τLIBP, where τ is the pre-defined IBP coefficient. To allow more\nfine-grained control of the interpolation, MTL-IBP uses a larger input radius for the\nPGD attack for CIFAR-10 when ϵ = 2 255."
+  },
+  {
+   "bid": "b00058",
+   "kind": "heading",
+   "section": "4. A Unified Library and High-quality Benchmark for Certified Training",
+   "page": 4,
+   "text": "4. A Unified Library and High-quality Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00059",
+   "kind": "text",
+   "section": "4. A Unified Library and High-quality Benchmark for Certified Training",
+   "page": 4,
+   "text": "Due to the importance of batch norm in certified training, we consider it as a native\npart of CTBENCH. Specifically, the best practice so far is to set batch norm statistics\nbased on the clean input and use this for computing IBP bounds. However, we find several\nproblematic implementations of batch norm in the literature: (1) when gradient\naccumulation is involved, the batch norm statistics are not updated correctly, as\nsub-batch statistics are applied for training; (2) batch norm statistics change more\nthan once before taking a gradient step, as typically the exponentially accumulated\nstatistics are used for conducting a PGD attack and thus evaluating Lrob, while Lnat is\nevaluated with batch statistics. The first problem makes gradient accumulation\nineffective since the quality of batch statistics depends highly on the batch size, and\nthe second problem prevents training with wrob ∈(0, 1) due to the varied parameters. To\naddress the first problem, we propose to use full batch statistics during gradient\naccumulation, which leads to slim overheads but allows arbitrary gradient accumulation,\nas a forward pass is usually much cheaper than a full batch update in certified\ntraining. To address the second problem, we conduct PGD attacks with the batch\nstatistics as well and evaluate everything with the current batch statistics. This way,\nthe batch norm statistics are set once per batch just like standard training, allowing\ntraining with the combination of Lnat and Lrob. We remark that the identified problems\nare systematically ignored in the literature, thus may only be discovered by carefully\nreading the implementations, which is infeasible for most researchers."
+  },
+  {
+   "bid": "b00060",
+   "kind": "text",
+   "section": "4. A Unified Library and High-quality Benchmark for Certified Training",
+   "page": 4,
+   "text": "We now discuss CTBENCH, both the unified library and the corresponding benchmark."
+  },
+  {
+   "bid": "b00061",
+   "kind": "heading",
+   "section": "4.1. The CTBENCH library",
+   "page": 4,
+   "text": "4.1. The CTBENCH library"
+  },
+  {
+   "bid": "b00062",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 4,
+   "text": "In addition, we find that models trained with the hyperparameters reported in the\nliterature frequently show strong overfitting patterns. To remediate this, we conduct a\nmagnitude search for L1 regularization until the train and validation performance\nroughly match. To further aid generalization, we apply Stochastic Weight Averaging\n(Izmailov et al., 2018) for methods that cannot provide metrics for model selection,\ne.g., MTL-IBP. A more detailed description of the implementation can be found in App. C."
+  },
+  {
+   "bid": "b00063",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 4,
+   "text": "We implement every algorithm described in Section 3.2 in a unified framework. The\ntraining loss is composed of three components: the natural loss which measures\nperformance on clean inputs, the robust loss which measures robust performance depending\non the concrete algorithms and regularization losses which are used to stabilize\ntraining and improve generalization. Formally, the training loss is defined as L =\n(1−wrob)Lnat +wrobLrob +Lreg. We mainly use L1 regularization to reduce overfitting and\nthe warmup"
+  },
+  {
+   "bid": "b00064",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00065",
+   "kind": "caption",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "Table 1: CTBENCH results with comparison to the literature. We include the natural accuracy of standard training with CNN7 on each dataset for reference. The best numbers are in bold and those exceeding the literature results are underlined.",
+   "label": "Table 1"
+  },
+  {
+   "bid": "b00066",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "Dataset ϵ∞ Training Method Source Nat. [%] Cert. [%] Adv. [%] Std. Nat. [%] Literature\nCTBENCH Literature CTBENCH CTBENCH"
+  },
+  {
+   "bid": "b00067",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "PGD / / 99.47 / ≈0† 98.97 EDAC / / 99.58 / ≈0† 98.95"
+  },
+  {
+   "bid": "b00068",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "0.1"
+  },
+  {
+   "bid": "b00069",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "MNIST"
+  },
+  {
+   "bid": "b00070",
+   "kind": "table",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "IBP | Shi | et | al. | (2021) | 98.84 | 98.87 | 97.95 | 98.26 | 98.27 | CROWN-IBP | Xu | et | al. | (2020) | 98.83 | 98.94 | 97.76 | 98.21 | 98.23 | SABR | Müller | et | al. | (2023) | 99.23 | 99.08 | 98.22 | 98.40 | 98.47 | TAPS | Mao | et | al. | (2023) | 99.19 | 99.16 | 98.39 | 98.52 | 98.58 | STAPS | Mao | et | al. | (2023) | 99.15 | 99.11 | 98.37 | 98.47 | 98.50 | MTL-IBP | De | Palma | et | al. | (2024) | 99.25 | 99.18 | 98.38 | 98.37 | 98.44"
+  },
+  {
+   "bid": "b00071",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "99.50"
+  },
+  {
+   "bid": "b00072",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "PGD / / 99.43 / ≈0† 93.83 EDAC / / 99.51 / ≈0† 95.02"
+  },
+  {
+   "bid": "b00073",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "0.3"
+  },
+  {
+   "bid": "b00074",
+   "kind": "table",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "IBP | Shi | et | al. | (2021) | 97.67 | 98.54 | 93.10 | 93.80 | 94.30 | CROWN-IBP | Xu | et | al. | (2020) | 98.18 | 98.48 | 92.98 | 93.90 | 94.29 | SABR | Müller | et | al. | (2023) | 98.75 | 98.66 | 93.40 | 93.68 | 94.46 | TAPS | Mao | et | al. | (2023) | 97.94 | 98.56 | 93.62 | 93.95 | 94.66 | STAPS | Mao | et | al. | (2023) | 98.53 | 98.74 | 93.51 | 93.64 | 94.36 | MTL-IBP | De | Palma | et | al. | (2024) | 98.80 | 98.74 | 93.62 | 93.90 | 94.55"
+  },
+  {
+   "bid": "b00075",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "PGD / / 88.67 / ≈0† 72.41 EDAC / / 89.18 / ≈0† 72.42"
+  },
+  {
+   "bid": "b00076",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "2 255"
+  },
+  {
+   "bid": "b00077",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "CIFAR-10"
+  },
+  {
+   "bid": "b00078",
+   "kind": "table",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "IBP | Shi | et | al. | (2021) | 66.84 | 67.49 | 52.85 | 55.99 | 56.10 | CROWN-IBP | Xu | et | al. | (2020) | 71.52 | 67.60 | 53.97 | 57.11 | 57.28 | SABR | Müller | et | al. | (2023) | 79.24 | 77.86 | 62.84 | 63.61 | 65.56 | TAPS | Mao | et | al. | (2023) | 75.09 | 74.44 | 61.56 | 61.27 | 62.62 | STAPS | Mao | et | al. | (2023) | 79.76 | 77.05 | 62.98 | 64.21 | 66.09 | MTL-IBP | De | Palma | et | al. | (2024) | 80.11 | 78.82 | 63.24 | 64.41 | 67.69"
+  },
+  {
+   "bid": "b00079",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "91.27"
+  },
+  {
+   "bid": "b00080",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "PGD / / 78.71 / ≈0† 35.93 EDAC / / 78.95 / ≈0† 42.48"
+  },
+  {
+   "bid": "b00081",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "8 255"
+  },
+  {
+   "bid": "b00082",
+   "kind": "table",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "IBP | Shi | et | al. | (2021) | 48.94 | 48.51 | 34.97 | 35.28 | 35.48 | CROWN-IBP | Xu | et | al. | (2020) | 46.29 | 48.25 | 33.38 | 32.59 | 32.77 | SABR | Müller | et | al. | (2023) | 52.38 | 52.71 | 35.13 | 35.34 | 36.11 | TAPS | Mao | et | al. | (2023) | 49.76 | 49.96 | 35.10 | 35.25 | 35.69 | STAPS | Mao | et | al. | (2023) | 52.82 | 51.49 | 34.65 | 35.11 | 35.54 | MTL-IBP | De | Palma | et | al. | (2024) | 53.35 | 54.28 | 35.44 | 35.41 | 36.02"
+  },
+  {
+   "bid": "b00083",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "PGD / / 46.78 / ≈0† 33.16 EDAC / / 46.79 / ≈0† 33.16"
+  },
+  {
+   "bid": "b00084",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "TINYIMAGENET 1 255"
+  },
+  {
+   "bid": "b00085",
+   "kind": "table",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "IBP | Shi | et | al. | (2021) | 25.92 | 26.77 | 17.87 | 19.82 | 19.84 | CROWN-IBP | Xu | et | al. | (2020) | 25.62 | 28.44 | 17.93 | 22.14 | 22.31 | 47.96 | SABR | Müller | et | al. | (2023) | 28.85 | 30.58 | 20.46 | 20.96 | 21.16 | TAPS | Mao | et | al. | (2023) | 28.34 | 28.64 | 20.82 | 21.58 | 21.71 | STAPS | Mao | et | al. | (2023) | 28.98 | 30.63 | 22.16 | 22.31 | 22.57 | MTL-IBP | De | Palma | et | al. | (2024) | 37.56 | 35.97 | 26.09 | 27.73 | 28.49"
+  },
+  {
+   "bid": "b00086",
+   "kind": "text",
+   "section": "4.1. The CTBENCH library",
+   "page": 5,
+   "text": "† None of the first 10 samples are certified due to the time limit of 1000 seconds per\nsample."
+  },
+  {
+   "bid": "b00087",
+   "kind": "heading",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 5,
+   "text": "4.2. The CTBENCH benchmark"
+  },
+  {
+   "bid": "b00088",
+   "kind": "text",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 5,
+   "text": "statistics properly in certified training. We also observe the following: (1) when ϵ is\nlarge, the claimed advantage of recent SOTA over IBP drops significantly, e.g., from\n(100−93.10)/(100−93.62)−1 = 8.15% relative certified"
+  },
+  {
+   "bid": "b00089",
+   "kind": "table",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 5,
+   "text": "error | reduction | to | (100−93.8)/(100−93.95)−1 | = | 2.48% | on | MNIST | ϵ | = | 0.3; | (2) | when | the | model | has | sufficient | capacity, | e.g., | on | MNIST | ϵ | = | 0.1, | certified | training | can | get | close | to | the | natural | accuracy | of | standard | training | (99.18% | for | MTL-IBP | vs | 99.50% | for | standard | training), | and | they | also | get | similar | adversarial | accuracy | to | adversarial | training | (98.58% | for | TAPS | vs | 98.95% | for | EDAC), | while | certified | accuracy | is | boosted | (98.52% | for | TAPS | vs | almost | 0% | for | EDAC); | (3) | when | ϵ | is | large, | certified | training | even | gets | better | adversarial | accuracy | than | PGD | training | (94.66% | for"
+  },
+  {
+   "bid": "b00090",
+   "kind": "caption",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 5,
+   "text": "Table 1 shows the results of CTBENCH using the methodology described in Section 4.1. We further include the average and standard deviation obtained from independent runs in App. D.1, to validate the significance of our results. We find that CTBENCH achieves consistent improvements in certified accuracy for almost all settings, accompanied by increases in natural accuracy in most cases. In particular, it establishes the new SOTA by a margin matching algorithmic advances everywhere except CIFAR-10 ϵ = 8 255, where we have 0.03% lower certified accuracy compared to De Palma et al. (2024) but 0.93% higher natural accuracy. This proves the effectiveness of our implementation and the importance of setting batch norm",
+   "label": "Table 1"
+  },
+  {
+   "bid": "b00091",
+   "kind": "text",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00092",
+   "kind": "caption",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "Table 2: Observed count of common mistakes of models on MNIST against their expected values assuming independence across model mistakes.",
+   "label": "Table 2"
+  },
+  {
+   "bid": "b00093",
+   "kind": "text",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "# models succeeded 0 1 2 3 4 5 6"
+  },
+  {
+   "bid": "b00094",
+   "kind": "table",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "ϵ | = | 0.1 | obs. | 93 | 25 | 21 | 30 | 32 | 56 | 9743 | exp. | 0 | 0 | 0 | 1 | 37 | 900 | 9062"
+  },
+  {
+   "bid": "b00095",
+   "kind": "text",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "TAPS vs 93.83% for PGD on MNIST ϵ = 0.3 and 36.11% for SABR vs 35.93% for PGD on\nCIFAR-10 ϵ = 8 255), but there is still a gap between the adversarial accuracy of the\nSOTA adversarial training methods and that of the SOTA certified training methods, as\nwell as a similar gap for natural accuracy. We further include a comparison on another\narchitecture, CNN5, between CTBENCH and the implementation of De Palma et al. (2024) in\nApp. D.2, to validate the stability of CTBENCH results across architectures."
+  },
+  {
+   "bid": "b00096",
+   "kind": "table",
+   "section": "4.2. The CTBENCH benchmark",
+   "page": 6,
+   "text": "ϵ | = | 0.3 | obs. | 452 | 73 | 53 | 51 | 80 | 111 | 9180 | exp. | 0 | 0 | 2 | 39 | 445 | 2698 | 6816"
+  },
+  {
+   "bid": "b00097",
+   "kind": "heading",
+   "section": "5. Evaluating and Understanding Certified Models",
+   "page": 6,
+   "text": "5. Evaluating and Understanding Certified Models"
+  },
+  {
+   "bid": "b00098",
+   "kind": "text",
+   "section": "5. Evaluating and Understanding Certified Models",
+   "page": 6,
+   "text": "boundary of the input box, where new fragments appear most likely. We find this sampling\nprocess extremely effective; empirically the ratio of unstable neurons observed is very\nclose to the upper bounds derived by IBP for certified models."
+  },
+  {
+   "bid": "b00099",
+   "kind": "text",
+   "section": "5. Evaluating and Understanding Certified Models",
+   "page": 6,
+   "text": "We now preform an extensive evaluation on models trained with CTBENCH. Our evaluation\nprovides insights into the current state of certified training and addresses several key\nquestions, including the loss fragmentation (Section 5.1), shared mistakes (Section\n5.2), model utilization (Section 5.3), regularization strength (Section 5.4), and\noutof-distribution generalization (Section 5.5)."
+  },
+  {
+   "bid": "b00100",
+   "kind": "heading",
+   "section": "5.1. Loss Fragmentation",
+   "page": 6,
+   "text": "5.1. Loss Fragmentation"
+  },
+  {
+   "bid": "b00101",
+   "kind": "text",
+   "section": "5.1. Loss Fragmentation",
+   "page": 6,
+   "text": "ReLU networks are known to have a fragmented loss surface over the input space, due to\nthe activation switch of neurons. Fragmentation leads to a non-smooth loss surface and\nincreases the difficulty of finding a good approximation of the worst-case loss via\ngradient-based methods like PGD. Further, SOTA complete certification algorithms relies\non branching on different linear regions, and reducing the number of linear regions\nreduces the certification difficulty. Due to these reasons, in this section, we\ninvestigate the fragmentation of loss surfaces in certified models. Specifically, we\nanswer: (1) do certified models have less fragmentation, thus easing adversarial search,\nand (2) how does the fragmentation change w.r.t. ϵ?"
+  },
+  {
+   "bid": "b00102",
+   "kind": "caption",
+   "section": "5.1. Loss Fragmentation",
+   "page": 6,
+   "text": "Figure 3 shows the result of certified models trained at ϵ = 0.1 and ϵ = 0.3 on MNIST, respectively. We evaluate the fragmentation of every model at both ϵ = 0.1 and ϵ = 0.3. First, we observe that both adversarial training and certified training greatly reduce loss fragmentation compared to standard training, even though many certified training algorithms involve no adversarial attacks. Second, comparing different training methods within each group of and , we observe that certified training consistently has significantly less fragmentation than adversarial training when evaluated at the train radius, e.g., IBP reduces fragmentation by 3x compared to EDAC when trained and evaluated at ϵ = 0.1, facilitating the approximation of the worst case loss via adversarial attacks. This is consistent with the practice where a weak single-step attack is adopted in certified training (De Palma et al., 2024), resulting in similar performance as strong attacks but improved efficiency. Third, comparing models trained at different ϵ ( vs and vs ), we observe that further increasing training ϵ does not necessarily reduce fragmentation, yet the trend is consistent with adversarial training. These observations prove that certified training can further boost the fragmentation reduction effect of adversarial training, thus introducing more local smoothness into the model. Consistent results on CIFAR-10 are included in App. D.4 as Figure 9.",
+   "label": "Figure 3"
+  },
+  {
+   "bid": "b00103",
+   "kind": "heading",
+   "section": "5.2. Shared Mistakes",
+   "page": 6,
+   "text": "5.2. Shared Mistakes"
+  },
+  {
+   "bid": "b00104",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 6,
+   "text": "We now study the correlation between certified models, specifically: do certified models\nshare common mistakes?"
+  },
+  {
+   "bid": "b00105",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 6,
+   "text": "Fragmentation is closely related to the number of unstable neurons, i.e., neurons that\nswitch activation status in the neighborhood, as all fragments are defined by a group of\nunstable neurons. Vice versa, in most cases, a switching neuron introduces at least one\nfragmentation since every activation pattern defines a local linear function. Therefore,\nwe can quantify the fragmentation by the ratio of unstable neurons. Since the exact\nratio is NP-complete to compute, we use a heuristic but effective method to estimate it:\nfirst, a group of inputs is sampled in the input box; second, these inputs are fed into\nthe model to get the corresponding activation pattern; finally, we count the ratio of\nunstable neurons observed in the sampled activations. This method always establishes a\nlower bound of the true ratio and gets arbitrarily close when sample size is large\nenough. In our experiments, we sample the noise 50 times from a standard Gaussian\nclipped to [−1, 1] and rescale it by ϵ. This sampling focuses more on the neighborhood\nof the clean input and the"
+  },
+  {
+   "bid": "b00106",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 6,
+   "text": "We consider models trained by six certified training methods on MNIST at ϵ = 0.1 and ϵ =\n0.3 and calculate the distribution of their common mistakes. Specifically, we count the\nnumber of models that successfully certify the input, for each sample in the test set\ncontaining 10k samples. The observed value is compared with the expected value, defined"
+  },
+  {
+   "bid": "b00107",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 7,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00108",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 7,
+   "text": "trained at ϵ = 0"
+  },
+  {
+   "bid": "b00109",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 7,
+   "text": "evaluated at ϵ = 0.1 evaluated at ϵ = 0.3"
+  },
+  {
+   "bid": "b00110",
+   "kind": "text",
+   "section": "5.2. Shared Mistakes",
+   "page": 7,
+   "text": "trained at ϵ = 0.1 trained at ϵ = 0.3"
+  },
+  {
+   "bid": "b00111",
+   "kind": "heading",
+   "section": "102 Unstable (%)",
+   "page": 7,
+   "text": "102 Unstable (%)"
+  },
+  {
+   "bid": "b00112",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 7,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP 10−1"
+  },
+  {
+   "bid": "b00113",
+   "kind": "caption",
+   "section": "102 Unstable (%)",
+   "page": 7,
+   "text": "Figure 3: Ratio of unstable neurons for models trained on MNIST with different methods and ϵ.",
+   "label": "Figure 3"
+  },
+  {
+   "bid": "b00114",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 7,
+   "text": "to TAPS and MTL-IBP, and gets higher adversarial accuracy than PGD. This suggests that\nthe ability to adaptively keep necessary utilization could be crucial to both\nadversarial and certified robustness. Since dying neurons (Lu et al., 2019) are hard to\nactivate again, future work on better warmup (Shi et al., 2021) could be beneficial, as\nIBP still struggles to keep necessary model utilization even with the improvements by\nShi et al. (2021). More results on CIFAR- 10 are included in App. D.4 as Figure 10.\nThere, however, all certified training methods cannot activate more neurons when ϵ is\nlarge, just like IBP in MNIST, while adversarial training methods show similar behavior\nto MNIST. This suggests that the current certified training methods have not fully\nsolved the utilization problem, especially when ϵ is large."
+  },
+  {
+   "bid": "b00115",
+   "kind": "heading",
+   "section": "5.4. Regularization Strength",
+   "page": 7,
+   "text": "5.4. Regularization Strength"
+  },
+  {
+   "bid": "b00116",
+   "kind": "text",
+   "section": "5.4. Regularization Strength",
+   "page": 7,
+   "text": "as expected counts when models with the same certified accuracy make mistakes\nindependently (rounded to the closest integer if necessary), e.g., two models with 90%\ncertified accuracy are expected to have 81% of inputs certified by both. The result is\nshown in Table 2. Accordingly, certified models share many mistakes, as the number of\nsamples that are certified by none of these models systematically exceeds the expected\nvalue. In addition, the number of samples that are certified by all six models is much\nlarger than the corresponding expected value as well. These facts suggest that there\ncould be an intrinsic difficulty score for each input, thus curriculum learning (Bengio\net al., 2009; Ionescu et al., 2016) could be a promising direction to improve certified\ntraining. This phenomenon is also observed across different certification methods,\ndifferent model architectures and different datasets, as shown in App. D.3, confirming\nthat this is not a context-specific property but rather an intrinsic property of\ncertified models."
+  },
+  {
+   "bid": "b00117",
+   "kind": "heading",
+   "section": "5.3. Model Utilization",
+   "page": 7,
+   "text": "5.3. Model Utilization"
+  },
+  {
+   "bid": "b00118",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 7,
+   "text": "Model utilization represents how much the model capacity is utilized for the task. IBP\nis shown to systematically deactivate neurons (Shi et al., 2021) to gain precision.\nHowever, it is not yet clear whether more advanced certified training methods deactivate\nfewer neurons, thus utilizing the model capacity better."
+  },
+  {
+   "bid": "b00119",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 7,
+   "text": "Previous work (Mao et al., 2024) has shown that IBP bounds are close to optimal bounds\nfor IBP-based certified training, and this condition is established via strong\nconstraints on the model parameters. They quantify this regularization effect by\npropagation tightness, defined to be the ratio between the optimal bound radius and the\nIBP bound radius, approximating the ReLU network locally with a linear replacement.\nIntuitively, a close-to-1 propagation tightness means IBP bounds approximately match the\nexact bounds, and a closeto-0 propagation tightness means IBP bounds are far from the\nexact bounds. In addition, a high propagation tightness implies strong regularization\nitself. In this section, we extend the study of propagation tightness to more certified\ntraining methods and investigate how it interacts with certified accuracy. Specifically,\nusing propagation tightness as the representative of regularization strength, we answer:\n(1) does less regularization lead to better certified models, and (2) how does the input\nradius ϵ affect this?"
+  },
+  {
+   "bid": "b00120",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 7,
+   "text": "We define model utilization to be the ratio of neurons activated by the clean input.\nFigure 4 visualizes the result for models trained on MNIST at ϵ = 0.1 and ϵ = 0.3.\nSurprisingly, we find that more advanced certified training methods, TAPS and MTL-IBP,\ndeactivate more neurons than IBP on MNIST ϵ = 0.1. This is previously believed to be\ndetrimental (Shi et al., 2021), but these models achieve better natural and certified\naccuracy than IBP. Interestingly, these methods, but not IBP, can retain more\nutilization on ϵ = 0.3 for better performance where IBP struggles to keep high natural\naccuracy. Further, we observe that the advanced adversarial training method, EDAC, shows\nsimilar behaviors"
+  },
+  {
+   "bid": "b00121",
+   "kind": "caption",
+   "section": "5.3. Model Utilization",
+   "page": 7,
+   "text": "Figure 5 shows the interaction between certified accuracy and propagation tightness for certified models trained on MNIST and CIFAR-10. When ϵ is small (Figure 5a and",
+   "label": "Figure 5"
+  },
+  {
+   "bid": "b00122",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 8,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00123",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 8,
+   "text": "40 Utilization [%]"
+  },
+  {
+   "bid": "b00124",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 8,
+   "text": "trained at ϵ = 0.1 trained at ϵ = 0.3"
+  },
+  {
+   "bid": "b00125",
+   "kind": "text",
+   "section": "5.3. Model Utilization",
+   "page": 8,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP 10"
+  },
+  {
+   "bid": "b00126",
+   "kind": "caption",
+   "section": "5.3. Model Utilization",
+   "page": 8,
+   "text": "Figure 4: Model utilization for models trained on MNIST with different methods and ϵ. We note that standard training has 42.99% utilization.",
+   "label": "Figure 4"
+  },
+  {
+   "bid": "b00127",
+   "kind": "heading",
+   "section": "0.8 Prop. Tightness",
+   "page": 8,
+   "text": "0.8 Prop. Tightness"
+  },
+  {
+   "bid": "b00128",
+   "kind": "heading",
+   "section": "1.0 Prop. Tightness",
+   "page": 8,
+   "text": "1.0 Prop. Tightness"
+  },
+  {
+   "bid": "b00129",
+   "kind": "heading",
+   "section": "0.85 Prop. Tightness",
+   "page": 8,
+   "text": "0.85 Prop. Tightness"
+  },
+  {
+   "bid": "b00130",
+   "kind": "heading",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.97 Prop. Tightness"
+  },
+  {
+   "bid": "b00131",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.6"
+  },
+  {
+   "bid": "b00132",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.5"
+  },
+  {
+   "bid": "b00133",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.75"
+  },
+  {
+   "bid": "b00134",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.92"
+  },
+  {
+   "bid": "b00135",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.4"
+  },
+  {
+   "bid": "b00136",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.2"
+  },
+  {
+   "bid": "b00137",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.0"
+  },
+  {
+   "bid": "b00138",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.65"
+  },
+  {
+   "bid": "b00139",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "0.87"
+  },
+  {
+   "bid": "b00140",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "98.0 98.3 98.6 Cert. Accu. [%]"
+  },
+  {
+   "bid": "b00141",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "55 60 65 Cert. Accu. [%]"
+  },
+  {
+   "bid": "b00142",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "93.6 93.8 94.0 Cert. Accu. [%]"
+  },
+  {
+   "bid": "b00143",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "35.0 35.3 35.6 Cert. Accu. [%]"
+  },
+  {
+   "bid": "b00144",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "(a) MNIST"
+  },
+  {
+   "bid": "b00145",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "(b) MNIST"
+  },
+  {
+   "bid": "b00146",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "(c) CIFAR-10"
+  },
+  {
+   "bid": "b00147",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "(d) CIFAR-10"
+  },
+  {
+   "bid": "b00148",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "ϵ = 0.1"
+  },
+  {
+   "bid": "b00149",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "ϵ = 0.3"
+  },
+  {
+   "bid": "b00150",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "ϵ = 2 255"
+  },
+  {
+   "bid": "b00151",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "ϵ = 8 255"
+  },
+  {
+   "bid": "b00152",
+   "kind": "caption",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "Figure 5: Certified accuracy vs. propagation tightness for models trained on MNIST and CIFAR-10.",
+   "label": "Figure 5"
+  },
+  {
+   "bid": "b00153",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "compare to adversarial training?"
+  },
+  {
+   "bid": "b00154",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "We use MNIST-C (Mu & Gilmer, 2019) to evaluate OOD generalization, defined to be the\nratio between OOD accuracy and natural accuracy. MNIST-C includes 15 carefully chosen\ncorruptions, covering a broad range of corruptions that are not covered by adversarial\nrobustness while preserving the semantics. We evaluate models trained with both\nadversarial training and certified training under ϵ = 0.1 and ϵ = 0.3, and report the\ncorresponding OOD accuracy of the model trained via standard training. We note that none\nof the models has seen these corruptions during training."
+  },
+  {
+   "bid": "b00155",
+   "kind": "text",
+   "section": "0.97 Prop. Tightness",
+   "page": 8,
+   "text": "Figure 5c), certified accuracy has a perfectly negative correlation with propagation\ntightness, i.e., better certified models exhibits less regularization consistently; the\nbest models have close-to-0 propagation tightness. However, when ϵ is large (Figure 5b\nand Figure 5d), the correlation is not as clear, and the best model in certified\naccuracy does not necessarily have the lowest propagation tightness. Instead, models\nwith similar propagation tightness can have significantly different certified accuracy.\nNevertheless, models trained for larger radius exhibits much higher propagation\ntightness. Therefore, we conclude that reducing regularization strength cleverly is\ncrucial for certified training, and the effect is more pronounced when ϵ is small, while\nimproper reduction could hurt certified accuracy, especially when ϵ is large. This is\nconsistent with the observation made in Müller et al. (2023) and De Palma et al. (2024)\nthat the best models for small ϵ often require much less regularization."
+  },
+  {
+   "bid": "b00156",
+   "kind": "heading",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 8,
+   "text": "5.5. Out-of-Distribution Generalization"
+  },
+  {
+   "bid": "b00157",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 8,
+   "text": "Out-of-distribution (OOD) generalization is closely related to adversarial robustness\n(Gilmer et al., 2019). However, the interaction between certified robustness and OOD\ngeneralization is not yet clear. We thus investigate the OOD generalization of certified\nmodels and answer: (1) do certified models generalize to OOD data, and (2) how does this"
+  },
+  {
+   "bid": "b00158",
+   "kind": "caption",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 8,
+   "text": "Figure 6 depicts the result of OOD generalization for each model on all corruptions. We observe the following: (1) certified training improves OOD generalization compared to standard training except on the brightness corruption where both adversarial and certified training fail; (2) certified training shows different OOD generalization patterns to adversarial training, e.g., certified training boosts generalization on the canny edges corruption while adversarial training wins on the stripe corruption. In general, we find that certified training either greatly boosts the OOD generalization or significantly downgrades the OOD generalization depending on the corruption, and the failure cases are usually those in which adversarial training performs worse than or similarly to standard training. Therefore, we hypothesize that these",
+   "label": "Figure 6"
+  },
+  {
+   "bid": "b00159",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00160",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "PGD"
+  },
+  {
+   "bid": "b00161",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "27 | 58 | 98 | 47 | 90 | 78 | 98 | 96 | 98 | 99 | 99 | 97 | 95 | 70 | 90"
+  },
+  {
+   "bid": "b00162",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "EDAC"
+  },
+  {
+   "bid": "b00163",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "19 | 61 | 99 | 47 | 90 | 86 | 98 | 96 | 98 | 99 | 99 | 97 | 94 | 75 | 87"
+  },
+  {
+   "bid": "b00164",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "IBP"
+  },
+  {
+   "bid": "b00165",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 81 | 94 | 42 | 94 | 64 | 96 | 91 | 94 | 98 | 99 | 96 | 36 | 53 | 79"
+  },
+  {
+   "bid": "b00166",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "CROWN-IBP"
+  },
+  {
+   "bid": "b00167",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 82 | 95 | 42 | 94 | 70 | 96 | 92 | 93 | 98 | 99 | 96 | 40 | 54 | 79"
+  },
+  {
+   "bid": "b00168",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "SABR"
+  },
+  {
+   "bid": "b00169",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "7 | 81 | 96 | 40 | 94 | 71 | 97 | 92 | 94 | 99 | 99 | 97 | 47 | 56 | 81"
+  },
+  {
+   "bid": "b00170",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "TAPS"
+  },
+  {
+   "bid": "b00171",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 81 | 96 | 41 | 94 | 66 | 97 | 92 | 94 | 98 | 99 | 97 | 18 | 51 | 78"
+  },
+  {
+   "bid": "b00172",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "large radius settings. Overall, future work is still required to improve the learning\nprocess of certified training. Despite the challenges, Section 5.5 finds that certified\nmodels can have surprising and qualitatively different improvement on OOD\ngeneralization, which could be a promising application for certified training beyond\ncertified robustness."
+  },
+  {
+   "bid": "b00173",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "STAPS"
+  },
+  {
+   "bid": "b00174",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 80 | 97 | 41 | 93 | 72 | 97 | 92 | 94 | 99 | 99 | 97 | 48 | 55 | 82"
+  },
+  {
+   "bid": "b00175",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "MTL-IBP"
+  },
+  {
+   "bid": "b00176",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 81 | 96 | 42 | 94 | 71 | 97 | 92 | 94 | 98 | 99 | 97 | 42 | 54 | 79"
+  },
+  {
+   "bid": "b00177",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "PGD"
+  },
+  {
+   "bid": "b00178",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "15 | 59 | 99 | 30 | 88 | 83 | 95 | 96 | 98 | 99 | 98 | 99 | 96 | 72 | 89"
+  },
+  {
+   "bid": "b00179",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "EDAC"
+  },
+  {
+   "bid": "b00180",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "19 | 61 | 99 | 31 | 90 | 88 | 95 | 96 | 98 | 99 | 98 | 99 | 93 | 75 | 87"
+  },
+  {
+   "bid": "b00181",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "IBP"
+  },
+  {
+   "bid": "b00182",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "7 | 80 | 98 | 33 | 94 | 74 | 98 | 93 | 94 | 99 | 99 | 98 | 46 | 58 | 82"
+  },
+  {
+   "bid": "b00183",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "CROWN-IBP"
+  },
+  {
+   "bid": "b00184",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "7 | 79 | 97 | 33 | 94 | 76 | 97 | 93 | 94 | 99 | 99 | 98 | 54 | 57 | 82"
+  },
+  {
+   "bid": "b00185",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "SABR"
+  },
+  {
+   "bid": "b00186",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 77 | 97 | 35 | 94 | 81 | 98 | 94 | 94 | 99 | 99 | 99 | 68 | 60 | 83"
+  },
+  {
+   "bid": "b00187",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "TAPS"
+  },
+  {
+   "bid": "b00188",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "9 | 77 | 97 | 42 | 95 | 78 | 97 | 94 | 95 | 99 | 99 | 98 | 62 | 60 | 83"
+  },
+  {
+   "bid": "b00189",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "STAPS"
+  },
+  {
+   "bid": "b00190",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 78 | 97 | 36 | 95 | 86 | 98 | 94 | 95 | 99 | 99 | 99 | 86 | 61 | 85"
+  },
+  {
+   "bid": "b00191",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "MTL-IBP"
+  },
+  {
+   "bid": "b00192",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "10 | 80 | 99 | 28 | 95 | 88 | 97 | 94 | 95 | 99 | 99 | 100 | 73 | 66 | 86"
+  },
+  {
+   "bid": "b00193",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "Limitations We only consider deterministic certified training in CTBENCH, while\nrandomized certified robustness (Cohen et al., 2019) has also made substantial progress.\nMoreover, we only consider the adversarial robustness, while other types of robustness,\nsuch as robustness against patch attacks (Salman et al., 2022) is also important.\nFinally, we only focus on L∞robustness because there exists no scalable deterministic\ncertified training algorithm regarding other norms, and leave them as future work."
+  },
+  {
+   "bid": "b00194",
+   "kind": "table",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "Standard | 30 | 64 | 99 | 16 | 44 | 54 | 87 | 96 | 98 | 99 | 91 | 96 | 94 | 73 | 89"
+  },
+  {
+   "bid": "b00195",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "fog"
+  },
+  {
+   "bid": "b00196",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "scale"
+  },
+  {
+   "bid": "b00197",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "shear"
+  },
+  {
+   "bid": "b00198",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "stripe"
+  },
+  {
+   "bid": "b00199",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "rotate"
+  },
+  {
+   "bid": "b00200",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "zigzag"
+  },
+  {
+   "bid": "b00201",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "spatter"
+  },
+  {
+   "bid": "b00202",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "translate"
+  },
+  {
+   "bid": "b00203",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "glass blur"
+  },
+  {
+   "bid": "b00204",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "shot noise"
+  },
+  {
+   "bid": "b00205",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "brightness"
+  },
+  {
+   "bid": "b00206",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "dotted line"
+  },
+  {
+   "bid": "b00207",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "motion blur"
+  },
+  {
+   "bid": "b00208",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "canny edges"
+  },
+  {
+   "bid": "b00209",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "impulse noise"
+  },
+  {
+   "bid": "b00210",
+   "kind": "caption",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "Figure 6: Out-of-distribution generalization evaluated on MNIST-C for models trained on MNIST at ϵ = 0.3 (top), ϵ = 0.1 (middle) and standard training (bottom).",
+   "label": "Figure 6"
+  },
+  {
+   "bid": "b00211",
+   "kind": "text",
+   "section": "5.5. Out-of-Distribution Generalization",
+   "page": 9,
+   "text": "Connection to Randomized Certified Training The issue of unfair comparison highlighted\nin this work may generalize to the domains of randomized certified robustness,\nparticularly Randomized Smoothing (RS) as introduced by Cohen et al. (2019). Recent RS\nliterature shows considerable difference in evaluation regarding important aspects such\nas network architectures, training procedures, hyperparameter configurations, and the\nnoise distributions employed for certification. These inconsistencies suggest that\nunfair comparisons may also be prevalent in RS studies. Therefore, we believe that a\nsimilar unified library and benchmark for randomized certified training would be\nbeneficial to the community, allowing for fair comparisons and systematic hyperparameter\ntuning. We leave this as future work."
+  },
+  {
+   "bid": "b00212",
+   "kind": "heading",
+   "section": "7. Conclusion",
+   "page": 9,
+   "text": "7. Conclusion"
+  },
+  {
+   "bid": "b00213",
+   "kind": "text",
+   "section": "7. Conclusion",
+   "page": 9,
+   "text": "corruptions are at odds with adversarial robustness. Further, different training ϵ does\nnot significantly affect the OOD generalization except few cases, and ranking in\ncertified accuracy does not show strong correlations with the ranking in OOD\ngeneralization. Overall, these results suggest that certified training has the potential\nto improve OOD generalization to corruptions that standard training struggles with, and\nthe effect is exaggerated when adversarial training improves over standard training.\nConsistent results on CIFAR-10-C (Hendrycks & Dietterich, 2019) are included in App. D.4\nas Figure 11."
+  },
+  {
+   "bid": "b00214",
+   "kind": "heading",
+   "section": "6. Discussion",
+   "page": 9,
+   "text": "6. Discussion"
+  },
+  {
+   "bid": "b00215",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 9,
+   "text": "We introduced CTBENCH, a unified library and high-quality benchmark for deterministic\ncertified training on L∞-norm robustness. Based on CTBENCH, we extensively evaluated\ncertified models trained via state-of-the-art methods, analyzing their regularization\nstrength and utilities. Our analysis reveals that certified training schemes can reduce\nloss fragmentation, adaptively keep model utilization, make shared mistakes, and\ngeneralize well on data with certain corruptions. We are confident that the insights and\ntools provided by CTBENCH will facilitate future research on certified training and its\napplications."
+  },
+  {
+   "bid": "b00216",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 9,
+   "text": "Reproducibility Statement"
+  },
+  {
+   "bid": "b00217",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 9,
+   "text": "We release the complete codebase of CTBENCH, including the implementation of all\ncertified training methods and the model checkpoints for the benchmark. The codebase is\navailable at https://github.com/eth-sri/CTBench. A complete description of the\nexperiment setup and hyperparameters is provided in App. C."
+  },
+  {
+   "bid": "b00218",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 9,
+   "text": "Future Directions Section 5.1 shows that certified training consistently reduces loss\nfragmentation, which also benefits adversarial attacks. Therefore, future works may\nexplore architectures and training algorithms that explicitly have little loss\nfragmentation. In addition, Section 5.2 shows that certified models share mistakes on\nsome hard samples, thus curriculum learning with some well-defined difficulty ranking\ncould facilitate training, where optimization has been known to be particularly hard\n(Jovanovi´c et al., 2022). Moreover, Section 5.3 shows that even the most advanced\ncertified training method, MTL-IBP, struggles to keep necessary model utilization on\nlarge ϵ. Further, Section 5.4 finds that reducing regularization has a different\nconsequence in small and large radius settings; while reducing regularization benefits\nsmall radius, it risks decreased performance in"
+  },
+  {
+   "bid": "b00219",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 10,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00220",
+   "kind": "text",
+   "section": "6. Discussion",
+   "page": 10,
+   "text": "De Palma, A., Bunel, R., Dvijotham, K., Kumar, M. P., and"
+  },
+  {
+   "bid": "b00221",
+   "kind": "heading",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Acknowledgements"
+  },
+  {
+   "bid": "b00222",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Stanforth, R. IBP regularization for verified adversarial robustness via\nbranch-and-bound, 2022."
+  },
+  {
+   "bid": "b00223",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "De Palma, A., Bunel, R. R., Dvijotham, K. D., Kumar, M. P.,"
+  },
+  {
+   "bid": "b00224",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Stanforth, R., and Lomuscio, A. Expressive losses for verified robustness via convex\ncombinations. In Proc. of ICLR, 2024."
+  },
+  {
+   "bid": "b00225",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Ferrari, C., Müller, M. N., Jovanovic, N., and Vechev, M. T."
+  },
+  {
+   "bid": "b00226",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "This work has been done as part of the EU grant ELSA (European Lighthouse on Secure and\nSafe AI, grant agreement no. 101070617) and the SERI grant SAFEAI (Certified Safe, Fair\nand Robust Artificial Intelligence, contract no. MB22.00088). Views and opinions\nexpressed are however those of the authors only and do not necessarily reflect those of\nthe European Union or European Commission. Neither the European Union nor the European\nCommission can be held responsible for them."
+  },
+  {
+   "bid": "b00227",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Complete verification via multi-neuron relaxation guided branch-and-bound. In Proc. of\nICLR, 2022."
+  },
+  {
+   "bid": "b00228",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Gehr, T., Mirman, M., Drachsler-Cohen, D., Tsankov, P.,"
+  },
+  {
+   "bid": "b00229",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "This research was partially funded by the Ministry of Education and Science of Bulgaria\n(support for INSAIT, part of the Bulgarian National Roadmap for Research\nInfrastructure)."
+  },
+  {
+   "bid": "b00230",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Chaudhuri, S., and Vechev, M. T. AI2: safety and robustness certification of neural\nnetworks with abstract interpretation. In Proc. of S&P, 2018."
+  },
+  {
+   "bid": "b00231",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "The work has received funding from the Swiss State Secretariat for Education, Research\nand Innovation (SERI)."
+  },
+  {
+   "bid": "b00232",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Gilmer, J., Ford, N., Carlini, N., and Cubuk, E. D. Adver-"
+  },
+  {
+   "bid": "b00233",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Impact Statement"
+  },
+  {
+   "bid": "b00234",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "sarial examples are a natural consequence of test error in noise. In Proc. of ICML,\n2019."
+  },
+  {
+   "bid": "b00235",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Goodfellow, I. J., Shlens, J., and Szegedy, C. Explaining"
+  },
+  {
+   "bid": "b00236",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "and harnessing adversarial examples. In Proc. of ICLR, 2015."
+  },
+  {
+   "bid": "b00237",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "This paper presents work whose goal is to advance the field of Machine Learning. There\nare many potential societal consequences of our work, none of which we feel must be\nspecifically highlighted here."
+  },
+  {
+   "bid": "b00238",
+   "kind": "text",
+   "section": "Acknowledgements",
+   "page": 10,
+   "text": "Gowal, S., Dvijotham, K., Stanforth, R., Bunel, R., Qin, C.,"
+  },
+  {
+   "bid": "b00239",
+   "kind": "heading",
+   "section": "References",
+   "page": 10,
+   "text": "References"
+  },
+  {
+   "bid": "b00240",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Athalye, A., Carlini, N., and Wagner, D. A. Obfuscated"
+  },
+  {
+   "bid": "b00241",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Uesato, J., Arandjelovic, R., Mann, T. A., and Kohli, P. On the effectiveness of\ninterval bound propagation for training verifiably robust models. 2018."
+  },
+  {
+   "bid": "b00242",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "He, K., Zhang, X., Ren, S., and Sun, J. Delving deep"
+  },
+  {
+   "bid": "b00243",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "gradients give a false sense of security: Circumventing defenses to adversarial\nexamples. In Proc. of ICML, 2018."
+  },
+  {
+   "bid": "b00244",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Baader, M., Mueller, M. N., Mao, Y., and Vechev, M. Ex-"
+  },
+  {
+   "bid": "b00245",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "into rectifiers: Surpassing human-level performance on imagenet classification. In Proc.\nof ICCV, 2015."
+  },
+  {
+   "bid": "b00246",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Hendrycks, D. and Dietterich, T. Benchmarking neural"
+  },
+  {
+   "bid": "b00247",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "pressivity of reLU-networks under convex relaxations. In Proc. ICLR, 2024."
+  },
+  {
+   "bid": "b00248",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Balauca, S., Müller, M. N., Mao, Y., Baader, M., Fischer,"
+  },
+  {
+   "bid": "b00249",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "network robustness to common corruptions and perturbations. In Proc. of ICLR, 2019."
+  },
+  {
+   "bid": "b00250",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Ioffe, S. and Szegedy, C. Batch normalization: Accelerating"
+  },
+  {
+   "bid": "b00251",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "M., and Vechev, M. Overcoming the paradox of certified training with gaussian smoothing,\n2024."
+  },
+  {
+   "bid": "b00252",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Balunovic, M. and Vechev, M. T. Adversarial training and"
+  },
+  {
+   "bid": "b00253",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "deep network training by reducing internal covariate shift. In Proc. ICML, 2015."
+  },
+  {
+   "bid": "b00254",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Ionescu, R. T., Alexe, B., Leordeanu, M., Popescu, M.,"
+  },
+  {
+   "bid": "b00255",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "provable defenses: Bridging the gap. In Proc. of ICLR, 2020."
+  },
+  {
+   "bid": "b00256",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Bengio, Y., Louradour, J., Collobert, R., and Weston, J."
+  },
+  {
+   "bid": "b00257",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Curriculum learning. In Proc. of ICML, 2009."
+  },
+  {
+   "bid": "b00258",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Papadopoulos, D. P., and Ferrari, V. How hard can it be? estimating the difficulty of\nvisual search in an image. In Proc. of ICLR, 2016."
+  },
+  {
+   "bid": "b00259",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Bunel, R., Lu, J., Turkaslan, I., Torr, P. H. S., Kohli, P., and"
+  },
+  {
+   "bid": "b00260",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Izmailov, P., Podoprikhin, D., Garipov, T., Vetrov, D. P., and"
+  },
+  {
+   "bid": "b00261",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Kumar, M. P. Branch and bound for piecewise linear neural network verification. J. Mach.\nLearn. Res., 2020."
+  },
+  {
+   "bid": "b00262",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Wilson, A. G. Averaging weights leads to wider optima and better generalization. In\nProc. of UAI, 2018."
+  },
+  {
+   "bid": "b00263",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Cohen, J. M., Rosenfeld, E., and Kolter, J. Z. Certified"
+  },
+  {
+   "bid": "b00264",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Jovanovi´c, N., Balunovi´c, M., Baader, M., and Vechev, M."
+  },
+  {
+   "bid": "b00265",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "adversarial robustness via randomized smoothing. In Proc. of ICML, 2019."
+  },
+  {
+   "bid": "b00266",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "On the paradox of certified training. In Proc. of ICML, 2022."
+  },
+  {
+   "bid": "b00267",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Katz, G., Barrett, C. W., Dill, D. L., Julian, K., and Kochen-"
+  },
+  {
+   "bid": "b00268",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "Croce, F. and Hein, M. Reliable evaluation of adversarial"
+  },
+  {
+   "bid": "b00269",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "derfer, M. J. Reluplex: An efficient SMT solver for verifying deep neural networks. In\nCAV (1), volume 10426 of"
+  },
+  {
+   "bid": "b00270",
+   "kind": "text",
+   "section": "References",
+   "page": 10,
+   "text": "robustness with an ensemble of diverse parameter-free attacks. In Proc. of ICML, 2020."
+  },
+  {
+   "bid": "b00271",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00272",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Salman, H., Jain, S., Wong, E., and Madry, A. Certified"
+  },
+  {
+   "bid": "b00273",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Lecture Notes in Computer Science, pp. 97–117. Springer, 2017."
+  },
+  {
+   "bid": "b00274",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "patch robustness via smoothed vision transformers. In Proc. of CVPR, 2022."
+  },
+  {
+   "bid": "b00275",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Kingma, D. P. and Ba, J. Adam: A method for stochastic"
+  },
+  {
+   "bid": "b00276",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Shi, Z., Wang, Y., Zhang, H., Yi, J., and Hsieh, C. Fast"
+  },
+  {
+   "bid": "b00277",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "optimization. In Proc. of ICLR, 2015."
+  },
+  {
+   "bid": "b00278",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "certified robust training with short warmup. In Proc. of NeurIPS, 2021."
+  },
+  {
+   "bid": "b00279",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Krizhevsky, A., Hinton, G., et al. Learning multiple layers"
+  },
+  {
+   "bid": "b00280",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "of features from tiny images. 2009."
+  },
+  {
+   "bid": "b00281",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Singh, G., Gehr, T., Mirman, M., Püschel, M., and Vechev,"
+  },
+  {
+   "bid": "b00282",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Le, Y. and Yang, X. S. Tiny imagenet visual recognition"
+  },
+  {
+   "bid": "b00283",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "M. T. Fast and effective robustness certification. In Proc. of NeurIPS, 2018."
+  },
+  {
+   "bid": "b00284",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "challenge, 2015."
+  },
+  {
+   "bid": "b00285",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Singh, G., Gehr, T., Püschel, M., and Vechev, M. T. An"
+  },
+  {
+   "bid": "b00286",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "abstract domain for certifying neural networks. In Proc. of POPL, 2019."
+  },
+  {
+   "bid": "b00287",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "LeCun, Y., Cortes, C., and Burges, C. Mnist handwritten digit database. ATT Labs\n[Online]. Available: http://yann.lecun.com/exdb/mnist, 2010."
+  },
+  {
+   "bid": "b00288",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Lee, S., Lee, W., Park, J., and Lee, J. Towards better un-"
+  },
+  {
+   "bid": "b00289",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Soletskyi, R. and Dalrymple, D. Training safe neural networks with global sdp bounds,\n2024. URL https: //arxiv.org/abs/2409.09687."
+  },
+  {
+   "bid": "b00290",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "derstanding of training certifiably robust models against adversarial examples. In Proc.\nNeurIPS, 2021."
+  },
+  {
+   "bid": "b00291",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Szegedy, C., Zaremba, W., Sutskever, I., Bruna, J., Erhan,"
+  },
+  {
+   "bid": "b00292",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Li, L., Xie, T., and Li, B. Sok: Certified robustness for deep"
+  },
+  {
+   "bid": "b00293",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "neural networks. In SP, pp. 1289–1310. IEEE, 2023."
+  },
+  {
+   "bid": "b00294",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "D., Goodfellow, I. J., and Fergus, R. Intriguing properties of neural networks. In Proc.\nof ICLR, 2014."
+  },
+  {
+   "bid": "b00295",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Tjeng, V., Xiao, K. Y., and Tedrake, R. Evaluating robust-"
+  },
+  {
+   "bid": "b00296",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Lu, L., Shin, Y., Su, Y., and Karniadakis, G. E. Dying relu"
+  },
+  {
+   "bid": "b00297",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "and initialization: Theory and numerical examples, 2019."
+  },
+  {
+   "bid": "b00298",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "ness of neural networks with mixed integer programming. In Proc. of ICLR, 2019."
+  },
+  {
+   "bid": "b00299",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Lyu, S., Shaikh, S., Shpilevskiy, F., Shelhamer, E., and"
+  },
+  {
+   "bid": "b00300",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Tramèr, F., Carlini, N., Brendel, W., and Madry, A. On"
+  },
+  {
+   "bid": "b00301",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "adaptive attacks to adversarial example defenses. In Proc. of NeurIPS, 2020."
+  },
+  {
+   "bid": "b00302",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Lécuyer, M. Adaptive randomized smoothing: Certified adversarial robustness for\nmulti-step defences, 2024. URL https://arxiv.org/abs/2406.10427."
+  },
+  {
+   "bid": "b00303",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Wang, Z., Jha, S., Krishnamurthy, and Dvijotham. Efficient"
+  },
+  {
+   "bid": "b00304",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Madry, A., Makelov, A., Schmidt, L., Tsipras, D., and"
+  },
+  {
+   "bid": "b00305",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "symbolic reasoning for neural-network verification, 2023. URL\nhttps://arxiv.org/abs/2303.13588."
+  },
+  {
+   "bid": "b00306",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Vladu, A. Towards deep learning models resistant to adversarial attacks. In Proc. of\nICLR, 2018."
+  },
+  {
+   "bid": "b00307",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Wong, E. and Kolter, J. Z. Provable defenses against adver-"
+  },
+  {
+   "bid": "b00308",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Mao, Y., Müller, M. N., Fischer, M., and Vechev, M. T."
+  },
+  {
+   "bid": "b00309",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "sarial examples via the convex outer adversarial polytope. In Proc. of ICML, 2018."
+  },
+  {
+   "bid": "b00310",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Connecting certified and adversarial training. In Proc. of NeurIPS, 2023."
+  },
+  {
+   "bid": "b00311",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Wong, E., Schmidt, F. R., Metzen, J. H., and Kolter,"
+  },
+  {
+   "bid": "b00312",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Mao, Y., Mueller, M. N., Fischer, M., and Vechev, M. Un-"
+  },
+  {
+   "bid": "b00313",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "J. Z. Scaling provable adversarial defenses. In Proc. of NeurIPS, 2018."
+  },
+  {
+   "bid": "b00314",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "derstanding certified training with interval bound propagation. In Proc. of ICLR, 2024."
+  },
+  {
+   "bid": "b00315",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Wu, Y. and Johnson, J. Rethinking \"batch\" in batchnorm,"
+  },
+  {
+   "bid": "b00316",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "2021."
+  },
+  {
+   "bid": "b00317",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Mao, Y., Zhang, Y., and Vechev, M. On the expressiveness"
+  },
+  {
+   "bid": "b00318",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Xu, K., Shi, Z., Zhang, H., Wang, Y., Chang, K., Huang,"
+  },
+  {
+   "bid": "b00319",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "of multi-neuron convex relaxations, 2025. URL https: //arxiv.org/abs/2410.06816."
+  },
+  {
+   "bid": "b00320",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Mirman, M., Gehr, T., and Vechev, M. T. Differentiable ab-"
+  },
+  {
+   "bid": "b00321",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "M., Kailkhura, B., Lin, X., and Hsieh, C. Automatic perturbation analysis for scalable\ncertified robustness and beyond. In Proc. of NeurIPS, 2020."
+  },
+  {
+   "bid": "b00322",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "stract interpretation for provably robust neural networks. In Proc. of ICML, 2018."
+  },
+  {
+   "bid": "b00323",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Xu, K., Zhang, H., Wang, S., Wang, Y., Jana, S., Lin, X., and"
+  },
+  {
+   "bid": "b00324",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Mu, N. and Gilmer, J. MNIST-C: A robustness benchmark"
+  },
+  {
+   "bid": "b00325",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "for computer vision, 2019."
+  },
+  {
+   "bid": "b00326",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Hsieh, C. Fast and complete: Enabling complete neural network verification with rapid\nand massively parallel incomplete verifiers. In Proc. of ICLR, 2021."
+  },
+  {
+   "bid": "b00327",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Zhang, H., Weng, T., Chen, P., Hsieh, C., and Daniel, L. Effi-"
+  },
+  {
+   "bid": "b00328",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Müller, M. N., Eckert, F., Fischer, M., and Vechev, M. T."
+  },
+  {
+   "bid": "b00329",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "Certified training: Small boxes are all you need. In Proc. of ICLR, 2023."
+  },
+  {
+   "bid": "b00330",
+   "kind": "text",
+   "section": "References",
+   "page": 11,
+   "text": "cient neural network robustness certification with general activation functions. In\nProc. of NeurIPS, 2018."
+  },
+  {
+   "bid": "b00331",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00332",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Zhang, H., Chen, H., Xiao, C., Gowal, S., Stanforth, R.,"
+  },
+  {
+   "bid": "b00333",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Li, B., Boning, D. S., and Hsieh, C. Towards stable and efficient training of verifiably\nrobust neural networks. In Proc. of ICLR, 2020."
+  },
+  {
+   "bid": "b00334",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Zhang, H., Wang, S., Xu, K., Li, L., Li, B., Jana, S., Hsieh,"
+  },
+  {
+   "bid": "b00335",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "C., and Kolter, J. Z. General cutting planes for boundpropagation-based neural network\nverification, 2022."
+  },
+  {
+   "bid": "b00336",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "Zhang, M., Backes, M., and Zhang, X. Generating less cer-"
+  },
+  {
+   "bid": "b00337",
+   "kind": "text",
+   "section": "References",
+   "page": 12,
+   "text": "tain adversarial examples improves robust generalization, 2023."
+  },
+  {
+   "bid": "b00338",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00339",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "A. Improvement Decomposition"
+  },
+  {
+   "bid": "b00340",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Decomposition of the universal modifications we made such as batch norm fixes and the\nhyperparameter tuning is not always possible, as these modifications allow additional\nvectors of hyperparameter for tuning. For example, we fix batch norm statistics in one\nbatch rather than reset it multiple times as done in some original implementations,\nallowing wrob to be tuned within [0, 1], while in the literature wrob has to be fixed to\n1. Therefore, we cannot formally decompose the effects of hyperparameter tuning and\nbatch norm behaviors, as they are closely dependent on each other."
+  },
+  {
+   "bid": "b00341",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "The literature results are run with three different random seeds, and only the best\nresults among them are reported. This prevents us from substituting our fine-tuned\nhyperparameter to the original implementation because merely using the same\nhyperparameters even based on the original implementation hardly reproduces the same\nnumber as reported in the literature. In contrast, we run every experiment with the same\nfixed random seed to allow fair and faithful comparison. Nevertheless, we can showcase\nthe effect for one setting: IBP on MNIST ϵ = 0.3. The literature reports 93.1% certified\naccuracy, while the same hyperparameter results in 93.18% in our implementation. Further\ntuning the hyperparameters as in the CTBench benchmark gets 93.8%. While this proves the\neffectiveness of both the implementation and our hyperparameter tuning, we would like to\nnote that based on previous arguments, this does not faithfully decompose the effect of\nhyperparameter tuning and batch norm changes, and such decomposition efforts are doomed\nto fail."
+  },
+  {
+   "bid": "b00342",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "While full disentanglement is infeasible, we conduct preliminary studies to separate\nimplementation advantages from hyperparameter tuning. Table 18 compares CNN5 performance\nusing CTBench and the SOTA codebase, applying CNN7tuned hyperparameters to both to\nreduce tuning bias, showing CTBench’s universal implementation benefits. Additionally,\nTable 3 (L1 regularization on IBP-trained networks) and Figure 7 (effects of varying λ\nfor SABR and STAPS and α for MTL-IBP on the robustness-accuracy trade-off) illustrate\nhyperparameter impact."
+  },
+  {
+   "bid": "b00343",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "B. Additional Discussions"
+  },
+  {
+   "bid": "b00344",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "B.1. Ablation on L1 Regularization"
+  },
+  {
+   "bid": "b00345",
+   "kind": "caption",
+   "section": "References",
+   "page": 13,
+   "text": "Table 3 shows the effect of L1 regularization on the certified accuracy of IBP-trained networks. We observe that L1 regularization tuned within a small range of hyperparameter choices can improve certified accuracy in most cases, especially for small perturbation sizes.",
+   "label": "Table 3"
+  },
+  {
+   "bid": "b00346",
+   "kind": "caption",
+   "section": "References",
+   "page": 13,
+   "text": "Table 3: Effect of L1 regularization for IBP-trained networks on different datasets and perturbation sizes.",
+   "label": "Table 3"
+  },
+  {
+   "bid": "b00347",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "Setting L1 weight Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00348",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "MNIST 0.1"
+  },
+  {
+   "bid": "b00349",
+   "kind": "table",
+   "section": "References",
+   "page": 13,
+   "text": "0 | 98.92 | 98.21 | 1 | · | 10−6 | 98.84 | 98.22 | 2 | · | 10−6 | 98.87 | 98.26 | 5 | · | 10−6 | 98.85 | 98.13"
+  },
+  {
+   "bid": "b00350",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "MNIST 0.3"
+  },
+  {
+   "bid": "b00351",
+   "kind": "table",
+   "section": "References",
+   "page": 13,
+   "text": "0 | 98.52 | 93.56 | 1 | · | 10−6 | 98.54 | 93.82 | 2 | · | 10−6 | 98.51 | 93.66 | 5 | · | 10−6 | 98.40 | 93.76"
+  },
+  {
+   "bid": "b00352",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "CIFAR 2/255"
+  },
+  {
+   "bid": "b00353",
+   "kind": "table",
+   "section": "References",
+   "page": 13,
+   "text": "0 | 67.81 | 55.45 | 1 | · | 10−6 | 67.49 | 55.99 | 2 | · | 10−6 | 66.15 | 55.01 | 5 | · | 10−6 | 65.41 | 54.11"
+  },
+  {
+   "bid": "b00354",
+   "kind": "table",
+   "section": "References",
+   "page": 13,
+   "text": "CIFAR | 8/255 | 0 | 48.51 | 35.28 | 1 | · | 10−6 | 48.31 | 34.36"
+  },
+  {
+   "bid": "b00355",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "TIN 1/255"
+  },
+  {
+   "bid": "b00356",
+   "kind": "table",
+   "section": "References",
+   "page": 13,
+   "text": "0 | 25.68 | 19.04 | 2 | · | 10−6 | 26.26 | 19.82 | 5 | · | 10−6 | 26.37 | 19.80 | 1 | · | 10−5 | 26.77 | 19.82"
+  },
+  {
+   "bid": "b00357",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "B.2. Robustness-Accuracy Trade-off"
+  },
+  {
+   "bid": "b00358",
+   "kind": "text",
+   "section": "References",
+   "page": 13,
+   "text": "The robustness-accuracy trade-off is well-known, where higher certified accuracy often\ncomes at the cost of natural accuracy. Most methods, including SABR and MTL-IBP, have\nhyperparameters (e.g., λ, α) that directly regulate this trade-off. Our goal, like in\nprior work, is to maximize certified accuracy, with natural accuracy improvements seen\nas a bonus. For completeness, we further provide robustness-accuracy curves, as shown in\nFigure 7."
+  },
+  {
+   "bid": "b00359",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00360",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Consistent with prior work (Müller et al. (2023, Figure 7) and De Palma et al. (2024,\nFigure 1)), we observe that reducing regularization initially improves both robustness\nand natural accuracy, but beyond an optimal point, further reduction severely hurts\ncertifiability while increasing natural accuracy."
+  },
+  {
+   "bid": "b00361",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00362",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "SABR MTL-IBP STAPS"
+  },
+  {
+   "bid": "b00363",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "76 77 78 79 80 81 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00364",
+   "kind": "caption",
+   "section": "References",
+   "page": 14,
+   "text": "Figure 7: Robustness-Accuracy Trade-off for SABR, STAPS and MTL-IBP on CIFAR-10, ϵ = 2/255.",
+   "label": "Figure 7"
+  },
+  {
+   "bid": "b00365",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Additionally, we provide a visualization of how the robustness-accuracy trade-off\nchanges for all certification settings in Figure 8, comparing CTBENCH results with\nliterature results. The transparent points represent previously reported best literature\nresults, while the solid points represent CTBENCH results."
+  },
+  {
+   "bid": "b00366",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "B.3. Extending L∞Deterministic Certified Robustness to Other Norms"
+  },
+  {
+   "bid": "b00367",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Our work focuses on deterministic certified training using bound propagation for the\nL∞norm, as it remains the most reliable and widely adopted approach for robustness\nguarantees. While Li et al. (2023) explores various norms for certification, it also\nlimits deterministic certified training to L∞, reflecting the current state of the\nfield, with practical deterministic methods focused on L∞."
+  },
+  {
+   "bid": "b00368",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Certification under other norms, such as L2, faces scalability challenges. For example,\nWang et al. (2023) evaluate L2 certification on small models with only 192 hidden nodes,\nwhile our CNN7 network has over 10M parameters, making their method impractical.\nSimilarly, Soletskyi & Dalrymple (2024) use expensive SDP methods, limiting their\napproach to synthetic toy datasets (Spheres) and does not naturally extend to L∞.\nFurthermore, while Soletskyi & Dalrymple (2024) address L2-norm robustness, their\nmethods do not naturally extend to L∞."
+  },
+  {
+   "bid": "b00369",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Bound propagation is difficult for norms other than L∞. For example, for the L2 norm, it\nis difficult to track the exact shape of the L2 ball after passing through a linear and\nReLU layer. To apply bound propagation, the typical L2 ball with radius ϵ = 1 used in\nrandomized smoothing must be over-approximated by the full [0, 1]d input set, which\nguarantees meaningless results. Notably, Wang et al. (2023) do not attempt bound\npropagation. Developing new deterministic certification methods for other norms is out\nof the scope of this work."
+  },
+  {
+   "bid": "b00370",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Exploring deterministic certified training for other norms is a valuable future\ndirection. However, due to scalability limitations and the lack of effective methods for\nother norms (even on MNIST), our focus remains on L∞."
+  },
+  {
+   "bid": "b00371",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "B.4. Comparison with L∞Randomized Certified Robustness"
+  },
+  {
+   "bid": "b00372",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "In this section, we conduct a preliminary study on comparing L∞-norm robustness\ncertified by RS to our results based on deterministic algorithms. Specifically, we\ncompare the numbers by the state-of-the-art L∞-norm RS algorithm of Lyu et al. (2024) on\nCIFAR-10 at ϵ = 2/255 and ϵ = 8/255 with CTBench results in Table 4. We find that the\ncurrent RS approaches yield lower certified accuracy compared to CTBench, in agreement\nwith the literature where deterministic methods dominate the L∞-norm robustness."
+  },
+  {
+   "bid": "b00373",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "B.5. General Trends Across Datasets"
+  },
+  {
+   "bid": "b00374",
+   "kind": "text",
+   "section": "References",
+   "page": 14,
+   "text": "Across the datasets considered in this work, several performance trends emerge, offering\ninsights into how different certification and training methods generalize. For both\nMNIST and CIFAR-10, we observe that IBP shows decent performance at larger perturbation\nsizes, while other methods show limited improvement over IBP. This suggests that as\nperturbations increase in magnitude, stronger regularization is crucial for maintaining\ncertifiability. In the context of corrupted datasets (MNIST-C and CIFAR-10-C),\nadversarial and certified training methods effectively enhance robustness"
+  },
+  {
+   "bid": "b00375",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00376",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00377",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00378",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBench Literature"
+  },
+  {
+   "bid": "b00379",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "93.8"
+  },
+  {
+   "bid": "b00380",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "98.4"
+  },
+  {
+   "bid": "b00381",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "93.6"
+  },
+  {
+   "bid": "b00382",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "98.2"
+  },
+  {
+   "bid": "b00383",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "93.4"
+  },
+  {
+   "bid": "b00384",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00385",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "98.0"
+  },
+  {
+   "bid": "b00386",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "93.2"
+  },
+  {
+   "bid": "b00387",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00388",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBench Literature"
+  },
+  {
+   "bid": "b00389",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "97.8"
+  },
+  {
+   "bid": "b00390",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "93.0"
+  },
+  {
+   "bid": "b00391",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "98.8 98.9 99.0 99.1 99.2 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00392",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "97.8 98.0 98.2 98.4 98.6 98.8 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00393",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "(a) MNIST, ϵ = 0.1"
+  },
+  {
+   "bid": "b00394",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "(b) MNIST, ϵ = 0.3"
+  },
+  {
+   "bid": "b00395",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00396",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00397",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBench Literature"
+  },
+  {
+   "bid": "b00398",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBench Literature"
+  },
+  {
+   "bid": "b00399",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00400",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00401",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "68 70 72 74 76 78 80 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00402",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "46 48 50 52 54 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00403",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "(c) CIFAR-10, ϵ = 2/255"
+  },
+  {
+   "bid": "b00404",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "(d) CIFAR-10, ϵ = 8/255"
+  },
+  {
+   "bid": "b00405",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "28 Certiﬁed Accuracy [%]"
+  },
+  {
+   "bid": "b00406",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "CTBench Literature"
+  },
+  {
+   "bid": "b00407",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00408",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "26 28 30 32 34 36 38 Natural Accuracy [%]"
+  },
+  {
+   "bid": "b00409",
+   "kind": "text",
+   "section": "References",
+   "page": 15,
+   "text": "(e) TINYIMAGENET, ϵ = 1/255"
+  },
+  {
+   "bid": "b00410",
+   "kind": "caption",
+   "section": "References",
+   "page": 15,
+   "text": "Figure 8: Visualization of CTBENCH improvements on the robustness-accuracy trade-off for each certification setting.",
+   "label": "Figure 8"
+  },
+  {
+   "bid": "b00411",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00412",
+   "kind": "caption",
+   "section": "References",
+   "page": 16,
+   "text": "Table 4: Comparison between Deterministic Certified Training (this work) and Adaptive Randomised Smoothing (Lyu et al., 2024) on CIFAR-10.",
+   "label": "Table 4"
+  },
+  {
+   "bid": "b00413",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "Method Nat. [%] Cert. at ϵ = 2 255 [%] Cert. at ϵ = 8 255 [%]"
+  },
+  {
+   "bid": "b00414",
+   "kind": "table",
+   "section": "References",
+   "page": 16,
+   "text": "IBP | 67.49 | 55.99 | / | IBP | 48.51 | / | 35.28 | SABR | 77.86 | 63.61 | / | SABR | 52.71 | / | 35.34 | MTL-IBP | 78.82 | 64.41 | / | MTL-IBP | 54.28 | / | 35.41"
+  },
+  {
+   "bid": "b00415",
+   "kind": "table",
+   "section": "References",
+   "page": 16,
+   "text": "ARS | σ | = | 0.12 | 79.21 | 48.79 | 0.00 | ARS | σ | = | 0.25 | 73.61 | 48.79 | 0.00 | ARS | σ | = | 0.50 | 65.47 | 51.98 | 8.96 | ARS | σ | = | 0.75 | 57.71 | 44.64 | 11.91 | ARS | σ | = | 1.00 | 49.96 | 40.71 | 14.07 | ARS | σ | = | 1.50 | 39.86 | 31.41 | 14.57"
+  },
+  {
+   "bid": "b00416",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "against localized perturbations such as blur, noise, and pixelation. However, these\nmethods remain less resilient to global transformations like brightness and contrast\nchanges compared to standard training. This observation aligns with the intuition that\nadversarial and certified training primarily improve robustness in the immediate\nneighborhood of the original inputs, whereas global changes fall outside this region.\nMore diverse data augmentation strategies may mitigate this problem, though this may\nalso come at the cost of reduced certified adversarial accuracy."
+  },
+  {
+   "bid": "b00417",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "When examining network-level properties such as neuron instability and network\nutilization, trends across datasets are less straightforward. In all cases, standard\ntraining results in the highest neuron instability, as expected due to the absence of\nregularization aimed at minimizing this effect. However, network utilization does not\nfollow a consistent pattern. In some scenarios, certified training increases network\nutilization compared to adversarial training, indicating the learning of more complex\npatterns and relationships. Nevertheless, this trend is not universally observed,\nsuggesting that the underlying dynamics of network utilization may be context-specific."
+  },
+  {
+   "bid": "b00418",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "Overall, these findings highlight that while some performance trends persist across\ndatasets, others are context-dependent, underscoring the need for context-specific\nanalysis when evaluating the current stage of certified robustness methods."
+  },
+  {
+   "bid": "b00419",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "B.6. Comparing the OOD Generalization of Certified and Adversarial Training"
+  },
+  {
+   "bid": "b00420",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "On corrupted datasets (MNIST-C, CIFAR-10-C), adversarial and certified training improve\nrobustness against localized perturbations like blur, noise, and pixelation but struggle\nwith global shifts like brightness and contrast changes. This aligns with the intuition\nthat these methods enhance robustness mainly in the Euclidean neighborhood of the\noriginal inputs, whereas global changes fall outside this specification. Moreover, the\nstronger regularization induced by certified training when compared to adversarial\ntraining often exceeds what’s needed for untargeted corruptions."
+  },
+  {
+   "bid": "b00421",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "B.7. Comparing our Loss Fragmentation Result with Shi et al. (2021)"
+  },
+  {
+   "bid": "b00422",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "While our approach and the results of Shi et al. (2021) share common concepts and both\ntarget to quantify the difficulty of certification, we clarify that Shi et al. (2021)\nanalyze only IBP-bounded instability, which is an over-approximation of the real\ninstability of neurons. In contrast, our analysis applies an estimate of the true number\nof unstable neurons. To illustrate this difference, we provide a comparison between the\ntwo variants in Table 5. We observe that the gap between our lower bound estimate and\nIBP is larger for SOTA methods, which also reflects in the certification gap between IBP\nand MN-BAB for these models (Table 22)."
+  },
+  {
+   "bid": "b00423",
+   "kind": "text",
+   "section": "References",
+   "page": 16,
+   "text": "Both approaches aimed at quantifying neuron instability are hard to generalize to\nnon-ReLU networks. However, this is of critical importance to the certification of ReLU\nnetworks, beyond measuring the difficulty of adversarial attacks which may also be\nindicated by other smoothness metrics. Concretely, branch-and-bound (BaB), the\ndominating strategy for complete certification of ReLU networks, directly branches the\nunstable neurons; thus, the number of unstable neurons provides a direct metric for the\ndifficulty of certification. Since ReLU networks dominate certified training, we adopt\nthe number of unstable neurons as the main metric."
+  },
+  {
+   "bid": "b00424",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00425",
+   "kind": "caption",
+   "section": "References",
+   "page": 17,
+   "text": "Table 5: Unstable neuron estimates using our sampling method (lower bound) and IBP (upper bound) for networks trained on CIFAR-10 ϵ = 2/255.",
+   "label": "Table 5"
+  },
+  {
+   "bid": "b00426",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "Unstable Neurons [%]"
+  },
+  {
+   "bid": "b00427",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "Method"
+  },
+  {
+   "bid": "b00428",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "lower bound upper bound (IBP)"
+  },
+  {
+   "bid": "b00429",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "IBP | 0.97 | 1.26 | CROWN-IBP | 1.16 | 1.69 | SABR | 1.37 | 2.82 | TAPS | 1.00 | 1.68 | STAPS | 1.32 | 2.64 | MTL-IBP | 1.53 | 3.42"
+  },
+  {
+   "bid": "b00430",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "C. Experiment Details"
+  },
+  {
+   "bid": "b00431",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "C.1. Dataset"
+  },
+  {
+   "bid": "b00432",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "We | use | the | MNIST | (LeCun | et | al., | 2010), | CIFAR-10 | (Krizhevsky | et | al., | 2009) | and | TINYIMAGENET | (Le | & | Yang, | 2015) | datasets | for | our | experiments. | All | are | open-source | and | freely | available | with | unspecified | license. | The | data | preprocessing | mostly | follows | De | Palma | et | al. | (2024). | For | MNIST, | we | do | not | apply | any | preprocessing. | For | CIFAR-10 | and | TINYIMAGENET, | we | normalize | with | the | dataset | mean | and | standard | deviation | and | augment | with | random | horizontal | flips. | We | apply | random | cropping | to | 32 | × | 32 | after | applying | a | 2 | pixel | zero | padding | at | every | margin | for | CIFAR-10, | and | random | cropping | to | 64 | × | 64 | after | applying | a | 4 | pixel | zero | padding | at | every | margin | for | TINYIMAGENET. | We | train | on | the | corresponding | train | set | and | certify | on | the | validation | set, | as | adopted | in | the | literature | (Shi | et | al., | 2021; | Müller | et | al., | 2023; | Mao | et | al., | 2023; | De | Palma | et | al., | 2024)."
+  },
+  {
+   "bid": "b00433",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "C.2. Model Architectures"
+  },
+  {
+   "bid": "b00434",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "We follow Shi et al. (2021); Müller et al. (2023) and use a CNN7 with Batch Norm for our\nmain experiments. CNN7 is a convolutional network with 7 convolutional and linear\nlayers. All but the last linear layer are followed by a Batch Norm and ReLU layer. This\narchitecture is found to achieve uniformly better results across settings (Shi et al.,\n2021), and thus is adopted by the literature (Shi et al., 2021; Müller et al., 2023; Mao\net al., 2023; De Palma et al., 2024). For TINYIMAGENET, the stride of the last\nconvolution is doubled to reduce the cost."
+  },
+  {
+   "bid": "b00435",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "C.3. Training Details"
+  },
+  {
+   "bid": "b00436",
+   "kind": "text",
+   "section": "References",
+   "page": 17,
+   "text": "Initialization Adversarial training methods are initialized by Kaiming uniform (He et\nal., 2015), while certified training methods are initialized by IBP initialization (Shi\net al., 2021)."
+  },
+  {
+   "bid": "b00437",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "Training | Schedule | We | mostly | follow | the | training | schedule | of | (De | Palma | et | al., | 2024), | but | in | some | cases | a | shorter | schedule | to | reduce | cost. | Specifically, | the | warmup | phase | is | 20 | epochs | for | MNIST | ϵ | = | 0.1 | and | ϵ | = | 0.3, | 80 | epochs | for | CIFAR-10 | ϵ | = | 2 | 255, | 120 | epochs | for | CIFAR-10 | ϵ | = | 8 | 255 | and | 80 | epochs | for | TINYIMAGENET | ϵ | = | 1 | 255. | In | addition, | for | CIFAR-10 | and | TINYIMAGENET, | we | use | standard | training | for | 1 | additional | epoch | at | the | beginning. | We | apply | the | IBP | regularization | proposed | by | (Shi | et | al., | 2021), | with | weight | equals | 0.5 | on | MNIST | and | CIFAR-10, | and | 0.2 | on | TINYIMAGENET, | during | the | warmup | phase. | In | total, | we | train | 70 | epochs | for | MNIST | ϵ | = | 0.1 | and | ϵ | = | 0.3, | 160 | epochs | for | CIFAR-10 | ϵ | = | 2 | 255, | 240 | epochs | for | CIFAR-10 | ϵ | = | 8 | 255, | and | 160 | epochs | for | TINYIMAGENET | ϵ | = | 1 | 255."
+  },
+  {
+   "bid": "b00438",
+   "kind": "table",
+   "section": "References",
+   "page": 17,
+   "text": "Optimization | We | use | Adam | (Kingma | & | Ba, | 2015) | with | a | learning | rate | of | 0.0005. | The | learning | rate | is | decayed | by | a | factor | of | 0.2 | at | epoch | 50 | and | 60 | for | MNIST | ϵ | = | 0.1 | and | ϵ | = | 0.3, | at | epoch | 120 | and | 140 | for | CIFAR-10 | ϵ | = | 2 | 255, | at | epoch | 200 | and | 220 | for | CIFAR-10 | ϵ | = | 8 | 255, | and | at | epoch | 120 | and | 140 | for | TINYIMAGENET | ϵ | = | 1 | 255. | We | use | a | batch | size | of | 256 | for | MNIST, | and | 128 | for | CIFAR-10 | and | TINYIMAGENET. | Gradients | of | each | step | are | clipped | to | 10 | in | L2 | norm. | No | weight | decay | is | applied | and | L1 | regularization | only | on | weights | of | linear | and | convolution | layers | is | used. | Further, | Wu | & | Johnson | (2021) | find | that | running | statistics | lag | behind | the | population | statistics | and | propose | to | use | the | population | statistics | for | testing. | We | adopt | this | strategy | in | CTBENCH, | since | it | only | needs | to | compute | Lnat | and | is | much | cheaper | than | the | computation | of | Lrob."
+  },
+  {
+   "bid": "b00439",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00440",
+   "kind": "caption",
+   "section": "References",
+   "page": 18,
+   "text": "Table 6: Best hyperparameter for MNIST ϵ = 0.1.",
+   "label": "Table 6"
+  },
+  {
+   "bid": "b00441",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00442",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "L1 | regularization | 1 | × | 10−5 | 1 | × | 10−5 | 2 | × | 10−6 | 2 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−5"
+  },
+  {
+   "bid": "b00443",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "wrob | 1.0 | 1.0 | 1.0 | 1.0 | 0.7 | 0.7 | 0.7 | 0.7 | Train | ϵ | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 | ϵ | shrink | ratio | / | / | / | / | 0.4 | / | 0.4 | / | Classifier | size | / | / | / | / | / | 3 | 1 | / | TAPS | gradient | scale | / | / | / | / | / | 4 | 4 | / | ReLU | shrink | ratio | / | / | / | / | / | / | / | / | IBP | coefficient | / | / | / | / | / | / | / | 0.02"
+  },
+  {
+   "bid": "b00444",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "C.4. Tuning Scheme"
+  },
+  {
+   "bid": "b00445",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "We conduct a hyperparameter tuning for each method to ensure the best performance, and\nreduce the search space whenever appropriate based on human knowledge. The search space\nfor each hyperparameter is as follows:"
+  },
+  {
+   "bid": "b00446",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "• | L1 | regularization: | {1 | × | 10−6, | 2 | × | 10−6, | 5 | × | 10−6, | 1 | × | 10−5, | 2 | × | 10−5, | 5 | × | 10−5}. | We | include | 3 | × | 10−6 | specifically | for | CIFAR-10 | ϵ | = | 2 | 255, | as | this | is | the | value | reported | by | De | Palma | et | al. | (2024)."
+  },
+  {
+   "bid": "b00447",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• wrob: {0.7, 0.8, 0.9, 1.0}. Surprisingly, wrob not equal to 1 can improve both\ncertified and natural accuracy by a large margin when ϵ is small."
+  },
+  {
+   "bid": "b00448",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• Train ϵ: we use 2x train ϵ for MNIST ϵ = 0.1, and tune within {1x, 1.25x, 1.5x}\nspecifically for CIFAR-10 ϵ = 2 255. For others, we use the test ϵ for training."
+  },
+  {
+   "bid": "b00449",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• ϵ shrink ratio for SABR and STAPS: we mostly keep the value in the literature. When we\nobserve large certifibility gap, we increase the shrink ratio by 0.1 until the\nperformance fails to increase consistently."
+  },
+  {
+   "bid": "b00450",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• Classifier size for TAPS and STAPS: we keep the value in the literature for TAPS, and\ninclude only 1 ReLU layer in the classifier for STAPS universally."
+  },
+  {
+   "bid": "b00451",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• TAPS gradient scale: {1, 2, 3, 4, 6, 8}."
+  },
+  {
+   "bid": "b00452",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "• ReLU shrink ratio for SABR and STAPS: we keep the value in the literature, thus\nshrinking the output box of each ReLU by multiplying 0.8 on CIFAR-10 ϵ = 2 255 and do\nnot apply this in other settings."
+  },
+  {
+   "bid": "b00453",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "• | IBP | coefficient | for | MTL-IBP: | {0.01, | 0.02, | 0.05} | for | MNIST | ϵ | = | 0.1, | CIFAR-10 | ϵ | = | 2 | 255 | and | TINYIMAGENET | ϵ | = | 1 | 255, | and | {0.4, | 0.5, | 0.6} | for | MNIST | ϵ | = | 0.3, | CIFAR-10 | ϵ | = | 8 | 255."
+  },
+  {
+   "bid": "b00454",
+   "kind": "table",
+   "section": "References",
+   "page": 18,
+   "text": "• | Attack | Strength: | we | use | 3 | restarts | everywhere | for | the | attack. | By | default, | we | use | 10 | steps | for | MNIST | ϵ | = | 0.1, | 5 | steps | for | MNIST | ϵ | = | 0.3, | 8 | steps | for | CIFAR-10 | ϵ | = | 2 | 255, | 10 | steps | for | CIFAR-10 | ϵ | = | 8 | 255, | and | 1 | step | for | TINYIMAGENET | ϵ | = | 1 | 255. | However, | we | find | MTL-IBP | benefits | from | using | only | 1 | step | everywhere, | while | more | steps | will | hurt | certified | accuracy, | thus | we | only | use | 1 | step | specifically | for | MTL-IBP | except | CIFAR-10 | ϵ | = | 2 | 255, | consistent | to | De | Palma | et | al. | (2024). | We | further | only | use | 2x | attack | ϵ | for | MTL-IBP | on | CIFAR-10 | ϵ | = | 2 | 255."
+  },
+  {
+   "bid": "b00455",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "We report the best hyperparameter for each method respectively in Table 6, Table 7,\nTable 8, Table 9, and Table 10."
+  },
+  {
+   "bid": "b00456",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "C.5. Certification Details"
+  },
+  {
+   "bid": "b00457",
+   "kind": "text",
+   "section": "References",
+   "page": 18,
+   "text": "We combine IBP (Gowal et al., 2018), CROWN-IBP (Zhang et al., 2020), and MN-BAB (Ferrari\net al., 2022) for certification running the most precise but also computationally costly\nMN-BAB only on samples not certified by the other methods. The timout for each input is\nset to 1000 seconds."
+  },
+  {
+   "bid": "b00458",
+   "kind": "text",
+   "section": "References",
+   "page": 19,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00459",
+   "kind": "caption",
+   "section": "References",
+   "page": 19,
+   "text": "Table 7: Best hyperparameter for MNIST ϵ = 0.3.",
+   "label": "Table 7"
+  },
+  {
+   "bid": "b00460",
+   "kind": "text",
+   "section": "References",
+   "page": 19,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00461",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "L1 | regularization | 5 | × | 10−6 | 5 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−6 | 2 | × | 10−6 | 2 | × | 10−6 | 2 | × | 10−6 | 1 | × | 10−6"
+  },
+  {
+   "bid": "b00462",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "wrob | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | Train | ϵ | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | 0.3 | ϵ | shrink | ratio | / | / | / | / | 0.8 | / | 0.8 | / | Classifier | size | / | / | / | / | / | 1 | 1 | / | TAPS | gradient | scale | / | / | / | / | / | 3 | 1 | / | ReLU | shrink | ratio | / | / | / | / | / | / | / | / | IBP | coefficient | / | / | / | / | / | / | / | 0.5"
+  },
+  {
+   "bid": "b00463",
+   "kind": "caption",
+   "section": "References",
+   "page": 19,
+   "text": "Table 8: Best hyperparameter for CIFAR-10 ϵ = 2/255.",
+   "label": "Table 8"
+  },
+  {
+   "bid": "b00464",
+   "kind": "text",
+   "section": "References",
+   "page": 19,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00465",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "L1 | regularization | 2 | × | 10−5 | 5 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−6 | 1 | × | 10−6 | 2 | × | 10−6 | 5 | × | 10−6 | 3 | × | 10−6"
+  },
+  {
+   "bid": "b00466",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "wrob | 1.0 | 1.0 | 1.0 | 1.0 | 0.7 | 1.0 | 1.0 | 0.9 | Train | ϵ | 2/255 | 2/255 | 2/255 | 2/255 | 3/255 | 2/255 | 3/255 | 2/255 | ϵ | shrink | ratio | / | / | / | / | 0.1 | / | 0.1 | / | Classifier | size | / | / | / | / | / | 5 | 1 | / | TAPS | gradient | scale | / | / | / | / | / | 5 | 5 | / | ReLU | shrink | ratio | / | / | / | / | 0.8 | / | 0.8 | / | IBP | coefficient | / | / | / | / | / | / | / | 0.01"
+  },
+  {
+   "bid": "b00467",
+   "kind": "caption",
+   "section": "References",
+   "page": 19,
+   "text": "Table 9: Best hyperparameter for CIFAR-10 ϵ = 8/255.",
+   "label": "Table 9"
+  },
+  {
+   "bid": "b00468",
+   "kind": "text",
+   "section": "References",
+   "page": 19,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00469",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "L1 | regularization | 1 | × | 10−6 | 1 | × | 10−6 | 0 | 0 | 0 | 0 | 0 | 0 | wrob | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | Train | ϵ | 8/255 | 8/255 | 8/255 | 8/255 | 8/255 | 8/255 | 8/255 | 8/255 | ϵ | shrink | ratio | / | / | / | / | 0.7 | / | 0.9 | / | Classifier | size | / | / | / | / | / | 1 | 1 | / | TAPS | gradient | scale | / | / | / | / | / | 2 | 2 | / | ReLU | shrink | ratio | / | / | / | / | / | / | / | / | IBP | coefficient | / | / | / | / | / | / | / | 0.5"
+  },
+  {
+   "bid": "b00470",
+   "kind": "caption",
+   "section": "References",
+   "page": 19,
+   "text": "Table 10: Best hyperparameter for TINYIMAGENET ϵ = 1/255.",
+   "label": "Table 10"
+  },
+  {
+   "bid": "b00471",
+   "kind": "text",
+   "section": "References",
+   "page": 19,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP"
+  },
+  {
+   "bid": "b00472",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "L1 | regularization | 5 | × | 10−5 | 1 | × | 10−5 | 1 | × | 10−5 | 1 | × | 10−5 | 1 | × | 10−5 | 1 | × | 10−5 | 1 | × | 10−5 | 5 | × | 10−5"
+  },
+  {
+   "bid": "b00473",
+   "kind": "table",
+   "section": "References",
+   "page": 19,
+   "text": "wrob | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 0.7 | Train | ϵ | 1/255 | 1/255 | 1/255 | 1/255 | 1/255 | 1/255 | 1/255 | 1/255 | ϵ | shrink | ratio | / | / | / | / | 0.4 | / | 0.6 | / | Classifier | size | / | / | / | / | / | 1 | 1 | / | TAPS | gradient | scale | / | / | / | / | / | 8 | 4 | / | ReLU | shrink | ratio | / | / | / | / | / | / | / | / | IBP | coefficient | / | / | / | / | / | / | / | 0.05"
+  },
+  {
+   "bid": "b00474",
+   "kind": "text",
+   "section": "References",
+   "page": 20,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00475",
+   "kind": "text",
+   "section": "References",
+   "page": 20,
+   "text": "C.6. Computation"
+  },
+  {
+   "bid": "b00476",
+   "kind": "table",
+   "section": "References",
+   "page": 20,
+   "text": "We | train | and | certify | MNIST | ϵ | = | 0.1, | MNIST | ϵ | = | 0.3 | and | CIFAR-10 | ϵ | = | 8 | 255 | models | on | a | single | NVIDIA | GeForce | RTX | 2080 | Ti | with | Intel(R) | Xeon(R) | Silver | 4214R | CPU | @ | 2.40GHz | and | 530GB | RAM. | We | train | and | certify | CIFAR-10 | ϵ | = | 2 | 255 | and | TINYIMAGENET | ϵ | = | 1 | 255 | models | on | a | single | NVIDIA | L4 | with | Intel(R) | Xeon(R) | CPU | @ | 2.20GHz | CPU | and | 377 | GB | RAM. | The | training | and | certification | time | for | each | method | is | reported | in | Table | 12. | We | provide | a | detailed | complexity | analysis | for | each | training | method | in | Table | 11."
+  },
+  {
+   "bid": "b00477",
+   "kind": "caption",
+   "section": "References",
+   "page": 20,
+   "text": "Table 11: Detailed breakdown of training costs for each Certified Training method.",
+   "label": "Table 11"
+  },
+  {
+   "bid": "b00478",
+   "kind": "text",
+   "section": "References",
+   "page": 20,
+   "text": "Method Training cost per batch Details"
+  },
+  {
+   "bid": "b00479",
+   "kind": "table",
+   "section": "References",
+   "page": 20,
+   "text": "Standard | T | Forward | + | Backward | PGD | / | EDAC | (M+1)T | M | attack | steps | + | Standard | loss | computation | IBP | 2T | Lower | and | Upper | Bounds | propagation | CROWN-IBP | + | LF | 4T | IBP | pass | + | back-substitution | of | IBP | bounds | SABR | (M+2)T | IBP | + | PGD | MTL-IBP | (M+2)T | IBP | + | PGD | TAPS | 2t | + | K*(M+1)*(T-t) | IBP | for | first | network | split | and | PGD | for | second | split | for | each | class | STAPS | 2t | + | K*(M+1)*(T-t) | + | (M+1)T | TAPS | + | PGD"
+  },
+  {
+   "bid": "b00480",
+   "kind": "text",
+   "section": "References",
+   "page": 20,
+   "text": "Legend"
+  },
+  {
+   "bid": "b00481",
+   "kind": "text",
+   "section": "References",
+   "page": 20,
+   "text": "T Time cost for Standard Training (Includes Forward + Backward Pass) M Number of\nadversarial attack steps (including repeats) K Number of classes t Time cost for\nStandard Training in the first network split (TAPS)"
+  },
+  {
+   "bid": "b00482",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00483",
+   "kind": "caption",
+   "section": "References",
+   "page": 21,
+   "text": "Table 12: Training and certification time for each method on different datasets and ϵ.",
+   "label": "Table 12"
+  },
+  {
+   "bid": "b00484",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "Dataset ϵ Method Train Time (seconds) Certification Time (seconds)"
+  },
+  {
+   "bid": "b00485",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "PGD 1.5 × 104 / EDAC 3.1 × 104 / IBP 2.1 × 103 2.5 × 103"
+  },
+  {
+   "bid": "b00486",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "0.1"
+  },
+  {
+   "bid": "b00487",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CROWN-IBP 5.6 × 103 1.8 × 103"
+  },
+  {
+   "bid": "b00488",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "SABR 1.8 × 104 6.0 × 103"
+  },
+  {
+   "bid": "b00489",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TAPS 3.8 × 104 6.0 × 103"
+  },
+  {
+   "bid": "b00490",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "STAPS 2.5 × 104 6.9 × 103"
+  },
+  {
+   "bid": "b00491",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MNIST"
+  },
+  {
+   "bid": "b00492",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MTL-IBP 6.8 × 103 6.8 × 103"
+  },
+  {
+   "bid": "b00493",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "PGD 1.1 × 104 / EDAC 2.2 × 104 / IBP 2.6 × 103 3.2 × 104"
+  },
+  {
+   "bid": "b00494",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "0.3"
+  },
+  {
+   "bid": "b00495",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CROWN-IBP 5.4 × 103 2.6 × 104"
+  },
+  {
+   "bid": "b00496",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "SABR 9.7 × 103 5.2 × 104"
+  },
+  {
+   "bid": "b00497",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TAPS 7.1 × 103 4.7 × 104"
+  },
+  {
+   "bid": "b00498",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "STAPS 1.4 × 104 5.1 × 104"
+  },
+  {
+   "bid": "b00499",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MTL-IBP 5.5 × 103 4.4 × 104"
+  },
+  {
+   "bid": "b00500",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "PGD 2.8 × 104 / EDAC 1.3 × 105 / IBP 1.2 × 104 1.3 × 105"
+  },
+  {
+   "bid": "b00501",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CROWN-IBP 2.7 × 104 1.9 × 105"
+  },
+  {
+   "bid": "b00502",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "2 255"
+  },
+  {
+   "bid": "b00503",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "SABR 2.4 × 104 1.6 × 105"
+  },
+  {
+   "bid": "b00504",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TAPS 1.1 × 105 1.1 × 105"
+  },
+  {
+   "bid": "b00505",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "STAPS 4.5 × 104 3.0 × 105"
+  },
+  {
+   "bid": "b00506",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CIFAR-10"
+  },
+  {
+   "bid": "b00507",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MTL-IBP 3.6 × 104 2.7 × 105"
+  },
+  {
+   "bid": "b00508",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "PGD 6.4 × 104 / EDAC 1.3 × 105 / IBP 1.1 × 104 1.9 × 104"
+  },
+  {
+   "bid": "b00509",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CROWN-IBP 2.1 × 104 2.0 × 104"
+  },
+  {
+   "bid": "b00510",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "8 255"
+  },
+  {
+   "bid": "b00511",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "SABR 4.1 × 104 6.5 × 104"
+  },
+  {
+   "bid": "b00512",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TAPS 3.3 × 104 4.0 × 104"
+  },
+  {
+   "bid": "b00513",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "STAPS 9.9 × 104 4.2 × 104"
+  },
+  {
+   "bid": "b00514",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MTL-IBP 2.2 × 104 5.6 × 104"
+  },
+  {
+   "bid": "b00515",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "PGD 1.0 × 105 / EDAC 2.0 × 105 / IBP 6.7 × 104 4.9 × 103"
+  },
+  {
+   "bid": "b00516",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "CROWN-IBP 2.0 × 105 1.3 × 104"
+  },
+  {
+   "bid": "b00517",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TINYIMAGENET 1 255"
+  },
+  {
+   "bid": "b00518",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "SABR 1.1 × 105 1.8 × 104"
+  },
+  {
+   "bid": "b00519",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "TAPS 2.8 × 105 1.5 × 104"
+  },
+  {
+   "bid": "b00520",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "STAPS 3.3 × 105 2.6 × 104"
+  },
+  {
+   "bid": "b00521",
+   "kind": "text",
+   "section": "References",
+   "page": 21,
+   "text": "MTL-IBP 1.5 × 105 5.1 × 103"
+  },
+  {
+   "bid": "b00522",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00523",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "D. Additional Results"
+  },
+  {
+   "bid": "b00524",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "D.1. Result Significance"
+  },
+  {
+   "bid": "b00525",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "In Tables 13–17, we present the natural and certified accuracy across certified training\nalgorithms, datasets and perturbation levels. We report the average and standard\ndeviation across 3 random seeds for each method. The results show that our improvements\nover previously reported values in the literature are significant, in most cases the\nstatistical difference being larger than 3σ."
+  },
+  {
+   "bid": "b00526",
+   "kind": "caption",
+   "section": "References",
+   "page": 22,
+   "text": "Table 13: Comparison of Natural and Certified Accuracy between CTBENCH and previous literature results on MNIST ϵ = 0.1. We report average and standard deviation across 3 random seeds for each method.",
+   "label": "Table 13"
+  },
+  {
+   "bid": "b00527",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "Method Source Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00528",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "IBP Literature 98.84 97.95 This work 98.86 ± 0.06 98.25 ± 0.03"
+  },
+  {
+   "bid": "b00529",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "CROWN-IBP Literature 98.83 97.76 This work 98.93 ± 0.01 98.17 ± 0.05"
+  },
+  {
+   "bid": "b00530",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "SABR Literature 99.23 98.22 This work 99.15 ± 0.08 98.42 ± 0.03"
+  },
+  {
+   "bid": "b00531",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "TAPS Literature 99.19 98.39 This work 99.20 ± 0.05 98.5 ± 0.04"
+  },
+  {
+   "bid": "b00532",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "STAPS Literature 99.15 98.37 This work 99.15 ± 0.04 98.38 ± 0.10"
+  },
+  {
+   "bid": "b00533",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "MTL-IBP Literature 99.25 98.38 This work 99.16 ± 0.03 98.31 ± 0.06"
+  },
+  {
+   "bid": "b00534",
+   "kind": "caption",
+   "section": "References",
+   "page": 22,
+   "text": "Table 14: Comparison of Natural and Certified Accuracy between CTBENCH and previous literature results on MNIST ϵ = 0.3. We report average and standard deviation across 3 random seeds for each method.",
+   "label": "Table 14"
+  },
+  {
+   "bid": "b00535",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "Method Source Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00536",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "IBP Literature 97.67 93.10 This work 98.55 ± 0.02 93.82 ± 0.10"
+  },
+  {
+   "bid": "b00537",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "CROWN-IBP Literature 98.18 92.98 This work 98.46 ± 0.03 93.84 ± 0.12"
+  },
+  {
+   "bid": "b00538",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "SABR Literature 98.75 93.40 This work 98.69 ± 0.03 93.64 ± 0.06"
+  },
+  {
+   "bid": "b00539",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "TAPS Literature 97.94 93.62 This work 98.58 ± 0.03 93.90 ± 0.11"
+  },
+  {
+   "bid": "b00540",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "STAPS Literature 98.53 93.51 This work 98.69 ± 0.06 93.60 ± 0.05"
+  },
+  {
+   "bid": "b00541",
+   "kind": "text",
+   "section": "References",
+   "page": 22,
+   "text": "MTL-IBP Literature 98.80 93.62 This work 98.75 ± 0.02 93.82 ± 0.21"
+  },
+  {
+   "bid": "b00542",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00543",
+   "kind": "caption",
+   "section": "References",
+   "page": 23,
+   "text": "Table 15: Comparison of Natural and Certified Accuracy between CTBENCH and previous literature results on CIFAR-10 ϵ = 2/255. We report average and standard deviation across 3 random seeds for each method.",
+   "label": "Table 15"
+  },
+  {
+   "bid": "b00544",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "Method Source Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00545",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "IBP Literature 66.84 52.85 This work 66.85 ± 0.72 55.32 ± 0.68"
+  },
+  {
+   "bid": "b00546",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "CROWN-IBP Literature 71.52 53.97 This work 67.56 ± 0.04 56.69 ± 0.58"
+  },
+  {
+   "bid": "b00547",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "SABR Literature 79.24 62.84 This work 77.82 ± 0.28 63.62 ± 0.22"
+  },
+  {
+   "bid": "b00548",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "TAPS Literature 75.09 61.56 This work 74.76 ± 0.34 61.37 ± 0.09"
+  },
+  {
+   "bid": "b00549",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "STAPS Literature 79.76 62.98 This work 76.88 ± 0.15 63.96 ± 0.27"
+  },
+  {
+   "bid": "b00550",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "MTL-IBP Literature 80.11 63.24 This work 78.91 ± 0.16 64.00 ± 0.37"
+  },
+  {
+   "bid": "b00551",
+   "kind": "caption",
+   "section": "References",
+   "page": 23,
+   "text": "Table 16: Comparison of Natural and Certified Accuracy between CTBENCH and previous literature results on CIFAR-10 ϵ = 8/255. We report average and standard deviation across 3 random seeds for each method.",
+   "label": "Table 16"
+  },
+  {
+   "bid": "b00552",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "Method Source Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00553",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "IBP Literature 48.94 34.97 This work 48.74 ± 0.23 34.99 ± 0.28"
+  },
+  {
+   "bid": "b00554",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "CROWN-IBP Literature 46.29 33.38 This work 48.24 ± 0.09 32.49 ± 0.18"
+  },
+  {
+   "bid": "b00555",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "SABR Literature 52.38 35.13 This work 52.51 ± 0.38 34.97 ± 0.62"
+  },
+  {
+   "bid": "b00556",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "TAPS Literature 49.76 35.10 This work 49.82 ± 0.28 34.89 ± 0.40"
+  },
+  {
+   "bid": "b00557",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "STAPS Literature 52.82 34.65 This work 51.46 ± 0.25 35.32 ± 0.25"
+  },
+  {
+   "bid": "b00558",
+   "kind": "text",
+   "section": "References",
+   "page": 23,
+   "text": "MTL-IBP Literature 53.35 35.44 This work 53.72 ± 0.49 35.23 ± 0.18"
+  },
+  {
+   "bid": "b00559",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00560",
+   "kind": "caption",
+   "section": "References",
+   "page": 24,
+   "text": "Table 17: Comparison of Natural and Certified Accuracy between CTBENCH and previous literature results on TINYIMA-",
+   "label": "Table 17"
+  },
+  {
+   "bid": "b00561",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "GENET ϵ = 1/255. We report average and standard deviation across 3 random seeds for each\nmethod."
+  },
+  {
+   "bid": "b00562",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "Method Source Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00563",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "IBP Literature 25.92 17.87 This work 26.4 ± 0.45 19.87 ± 0.19"
+  },
+  {
+   "bid": "b00564",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "CROWN-IBP Literature 25.62 17.93 This work 28.16 ± 0.27 21.69 ± 0.42"
+  },
+  {
+   "bid": "b00565",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "SABR Literature 28.85 20.46 This work 30.96 ± 0.41 21.14 ± 0.2"
+  },
+  {
+   "bid": "b00566",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "TAPS Literature 28.34 20.82 This work 28.59 ± 0.09 21.54 ± 0.22"
+  },
+  {
+   "bid": "b00567",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "STAPS Literature 28.98 22.16 This work 30.25 ± 0.33 22.03 ± 0.25"
+  },
+  {
+   "bid": "b00568",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "MTL-IBP Literature 37.56 26.09 This work 35.97 ± 0.17 27.49 ± 0.21"
+  },
+  {
+   "bid": "b00569",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "D.2. Architecture Generalization"
+  },
+  {
+   "bid": "b00570",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "In Table 18 we present the natural and certified accuracy on CNN5, which is a five-layer\nCNN smaller than CNN7. We observe that the improvements are consistent across different\nsettings even with CNN5, showing that the improvements are not specific to a certain\narchitecture."
+  },
+  {
+   "bid": "b00571",
+   "kind": "caption",
+   "section": "References",
+   "page": 24,
+   "text": "Table 18: Comparison on CNN5 between CTBENCH and the implementation of De Palma et al. (2024).",
+   "label": "Table 18"
+  },
+  {
+   "bid": "b00572",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "Method Code and hyperparameters Nat. [%] Cert. [%]"
+  },
+  {
+   "bid": "b00573",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "IBP CTBENCH 98.19 92.88 (De Palma et al., 2024) 93.16 81.81"
+  },
+  {
+   "bid": "b00574",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "SABR CTBENCH 98.41 92.62 (De Palma et al., 2024) 97.33 90.87"
+  },
+  {
+   "bid": "b00575",
+   "kind": "text",
+   "section": "References",
+   "page": 24,
+   "text": "MTL-IBP CTBENCH 98.41 92.49 (De Palma et al., 2024) 98.39 91.45"
+  },
+  {
+   "bid": "b00576",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00577",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "D.3. Ablation on Certification Algorithms & Additional Analysis on Shared Mistakes"
+  },
+  {
+   "bid": "b00578",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "In Table 19 we present the correlation between the certification capabilities of two\nSOTA verifiers (MN-BAB (Ferrari et al., 2022) and OVAL (De Palma et al., 2022)). We\nobserve that there is a very high correlation between the two verifiers, which is\nexpected since both are based on the same underlying principles. This shows that the\ncertification algorithms have reached a certain level of maturity and are converging to\nsimilar results. Combining the verified sets of the two verifiers, we get a marginal\nimprovement in certified accuracy at the cost of a much larger certification time.\nTherefore, we only use MN-BAB for certification in our main experiments."
+  },
+  {
+   "bid": "b00579",
+   "kind": "caption",
+   "section": "References",
+   "page": 25,
+   "text": "Table 19: Observed count of common mistakes of certification algorithms (MN-BAB (Ferrari et al., 2022) and OVAL (De Palma et al., 2022)) on CIFAR-10 against their expected values assuming independence across certification mistakes.",
+   "label": "Table 19"
+  },
+  {
+   "bid": "b00580",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "neither certify one certifies both certify"
+  },
+  {
+   "bid": "b00581",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "ϵ = 2/255 obs. 3549 15 6436 exp. 1264 4585 4151"
+  },
+  {
+   "bid": "b00582",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "ϵ = 8/255 obs. 6454 9 3537 exp. 4171 4575 1254"
+  },
+  {
+   "bid": "b00583",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "In Table 20 we present the observed count of common mistakes that different certified\ntraining models make on CIFAR-10 against their expected values assuming independence\nacross model mistakes. We observe that the observed count is significantly higher than\nthe expected count, indicating that the models are highly correlated in their mistakes."
+  },
+  {
+   "bid": "b00584",
+   "kind": "caption",
+   "section": "References",
+   "page": 25,
+   "text": "Table 20: Observed count of common mistakes on CIFAR-10 against their expected values assuming independence across model mistakes.",
+   "label": "Table 20"
+  },
+  {
+   "bid": "b00585",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "# models succeeded 0 1 2 3 4 5 6"
+  },
+  {
+   "bid": "b00586",
+   "kind": "table",
+   "section": "References",
+   "page": 25,
+   "text": "ϵ | = | 2 | 255 | obs. | 2350 | 653 | 520 | 564 | 708 | 894 | 4311 | exp. | 35 | 330 | 1296 | 2704 | 3163 | 1965 | 507"
+  },
+  {
+   "bid": "b00587",
+   "kind": "table",
+   "section": "References",
+   "page": 25,
+   "text": "ϵ | = | 8 | 255 | obs. | 5206 | 679 | 487 | 388 | 387 | 585 | 2268 | exp. | 766 | 2457 | 3283 | 2339 | 937 | 200 | 18"
+  },
+  {
+   "bid": "b00588",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "Furthermore, Table 21 examines shared mistakes between CNN5 and CNN7, revealing common\npatterns across architectures."
+  },
+  {
+   "bid": "b00589",
+   "kind": "caption",
+   "section": "References",
+   "page": 25,
+   "text": "Table 21: Additional results on CNN5 and CNN7 shared mistakes for MNIST 0.3",
+   "label": "Table 21"
+  },
+  {
+   "bid": "b00590",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "Models Number of not certified samples"
+  },
+  {
+   "bid": "b00591",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "Observed Expected if independent"
+  },
+  {
+   "bid": "b00592",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "CNN5 IBP 771 / CNN5 SABR 793 / CNN5 MTL-IBP 746 / CNN7 IBP 620 / CNN7 SABR 632 / CNN7\nMTL-IBP 610 /"
+  },
+  {
+   "bid": "b00593",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "CNN5, CNN7 IBP 526 48 CNN5, CNN7 SABR 541 50 CNN5, CNN7 MTL-IBP 516 46 All 3 CNN5\nnetworks 593 5"
+  },
+  {
+   "bid": "b00594",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "D.4. Deferred Results on CIFAR-10"
+  },
+  {
+   "bid": "b00595",
+   "kind": "text",
+   "section": "References",
+   "page": 25,
+   "text": "In Figures 9 and 10, we present additional analyses on the neuron statistics for\ndifferent models trained on CIFAR-10. We analyze the amount of unstable neurons and the\nmodel utilization for each model."
+  },
+  {
+   "bid": "b00596",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00597",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "evaluated at ϵ = 2/255"
+  },
+  {
+   "bid": "b00598",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "trained at ϵ = 2/255"
+  },
+  {
+   "bid": "b00599",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "trained at ϵ = 0"
+  },
+  {
+   "bid": "b00600",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "evaluated at ϵ = 8/255"
+  },
+  {
+   "bid": "b00601",
+   "kind": "text",
+   "section": "References",
+   "page": 26,
+   "text": "trained at ϵ = 8/255"
+  },
+  {
+   "bid": "b00602",
+   "kind": "heading",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "102 Unstable (%)"
+  },
+  {
+   "bid": "b00603",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP 10−1"
+  },
+  {
+   "bid": "b00604",
+   "kind": "caption",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Figure 9: Ratio of unstable neurons for models trained on CIFAR-10 with different methods and ϵ.",
+   "label": "Figure 9"
+  },
+  {
+   "bid": "b00605",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "70 Utilization [%]"
+  },
+  {
+   "bid": "b00606",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "trained at ϵ = 2/255"
+  },
+  {
+   "bid": "b00607",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "trained at ϵ = 8/255"
+  },
+  {
+   "bid": "b00608",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "PGD EDAC IBP CROWN-IBP SABR TAPS STAPS MTL-IBP 10"
+  },
+  {
+   "bid": "b00609",
+   "kind": "caption",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Figure 10: Model utilization for models trained on CIFAR-10 with different methods and ϵ. We note that standard training has 35.79% utilization.",
+   "label": "Figure 10"
+  },
+  {
+   "bid": "b00610",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "In Figure 11, we present the out-of-distribution generalization evaluated on CIFAR-10-C\nfor models trained on CIFAR-10 at ϵ = 8/255, ϵ = 2/255 and standard training. We observe\nthat the models trained with certified training methods have better out-of-distribution\ngeneralization compared to standard training."
+  },
+  {
+   "bid": "b00611",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "D.5. Results with Incomplete Certification Algorithms"
+  },
+  {
+   "bid": "b00612",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "In Table 22, we present the results of the certification with more efficient, but\nincomplete methods (IBP and CROWN-IBP). We observe that the incomplete methods have a\nsignificant impact on the certified accuracy, and the results are consistent with the\nprevious findings in the literature."
+  },
+  {
+   "bid": "b00613",
+   "kind": "caption",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Table 22: A comparison of incomplete certification (IBP and CROWN-IBP) against complete certification (MN-BAB) on CIFAR-10 ϵ = 2/255.",
+   "label": "Table 22"
+  },
+  {
+   "bid": "b00614",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Cert [%]"
+  },
+  {
+   "bid": "b00615",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Train Method Nat [%]"
+  },
+  {
+   "bid": "b00616",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "Adv [%] IBP CROWN-IBP MN-BAB"
+  },
+  {
+   "bid": "b00617",
+   "kind": "table",
+   "section": "102 Unstable (%)",
+   "page": 26,
+   "text": "IBP | 67.49 | 54.22 | 54.57 | 55.99 | 56.10 | CROWN-IBP | 67.60 | 49.92 | 54.86 | 57.11 | 57.28 | SABR | 77.86 | 12.12 | 44.79 | 63.61 | 65.56 | TAPS | 74.44 | 28.22 | 50.14 | 61.27 | 62.62 | STAPS | 77.05 | 0.72 | 30.92 | 64.21 | 66.09 | MTL-IBP | 78.82 | 0.62 | 23.31 | 64.41 | 67.69"
+  },
+  {
+   "bid": "b00618",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 27,
+   "text": "CTBENCH: A Library and Benchmark for Certified Training"
+  },
+  {
+   "bid": "b00619",
+   "kind": "text",
+   "section": "102 Unstable (%)",
+   "page": 27,
+   "text": "PGD"
+  },
+  {
+   "bid": "b00620",
+   "kind": "heading",
+   "section": "94 47 94 93 66 84 92 97 92 91 98 89 98 93 98 96 98 92",
+   "page": 27,
+   "text": "94 47 94 93 66 84 92 97 92 91 98 89 98 93 98 96 98 92"
+  },
+  {
+   "bid": "b00621",
+   "kind": "text",
+   "section": "94 47 94 93 66 84 92 97 92 91 98 89 98 93 98 96 98 92",
+   "page": 27,
+   "text": "EDAC"
+  },
+  {
+   "bid": "b00622",
+   "kind": "heading",
+   "section": "96 49 95 93 69 86 92 96 92 91 98 90 98 95 97 96 97 93",
+   "page": 27,
+   "text": "96 49 95 93 69 86 92 96 92 91 98 90 98 95 97 96 97 93"
+  },
+  {
+   "bid": "b00623",
+   "kind": "text",
+   "section": "96 49 95 93 69 86 92 96 92 91 98 90 98 95 97 96 97 93",
+   "page": 27,
+   "text": "IBP"
+  },
+  {
+   "bid": "b00624",
+   "kind": "heading",
+   "section": "88 57 97 94 68 69 95 91 95 77 98 94 98 92 93 92 91 95",
+   "page": 27,
+   "text": "88 57 97 94 68 69 95 91 95 77 98 94 98 92 93 92 91 95"
+  },
+  {
+   "bid": "b00625",
+   "kind": "text",
+   "section": "88 57 97 94 68 69 95 91 95 77 98 94 98 92 93 92 91 95",
+   "page": 27,
+   "text": "CROWN-IBP"
+  },
+  {
+   "bid": "b00626",
+   "kind": "heading",
+   "section": "89 58 97 95 70 69 96 93 95 88 98 94 98 93 94 93 93 96",
+   "page": 27,
+   "text": "89 58 97 95 70 69 96 93 95 88 98 94 98 93 94 93 93 96"
+  },
+  {
+   "bid": "b00627",
+   "kind": "text",
+   "section": "89 58 97 95 70 69 96 93 95 88 98 94 98 93 94 93 93 96",
+   "page": 27,
+   "text": "SABR"
+  },
+  {
+   "bid": "b00628",
+   "kind": "heading",
+   "section": "86 55 96 94 67 66 94 92 94 81 98 92 98 92 94 93 93 94",
+   "page": 27,
+   "text": "86 55 96 94 67 66 94 92 94 81 98 92 98 92 94 93 93 94"
+  },
+  {
+   "bid": "b00629",
+   "kind": "text",
+   "section": "86 55 96 94 67 66 94 92 94 81 98 92 98 92 94 93 93 94",
+   "page": 27,
+   "text": "TAPS"
+  },
+  {
+   "bid": "b00630",
+   "kind": "heading",
+   "section": "88 57 96 93 69 70 94 90 95 77 98 93 98 91 92 92 90 94",
+   "page": 27,
+   "text": "88 57 96 93 69 70 94 90 95 77 98 93 98 91 92 92 90 94"
+  },
+  {
+   "bid": "b00631",
+   "kind": "text",
+   "section": "88 57 96 93 69 70 94 90 95 77 98 93 98 91 92 92 90 94",
+   "page": 27,
+   "text": "STAPS"
+  },
+  {
+   "bid": "b00632",
+   "kind": "heading",
+   "section": "87 55 96 94 69 68 95 92 95 78 98 93 98 92 94 93 92 94",
+   "page": 27,
+   "text": "87 55 96 94 69 68 95 92 95 78 98 93 98 92 94 93 92 94"
+  },
+  {
+   "bid": "b00633",
+   "kind": "text",
+   "section": "87 55 96 94 69 68 95 92 95 78 98 93 98 92 94 93 92 94",
+   "page": 27,
+   "text": "MTL-IBP"
+  },
+  {
+   "bid": "b00634",
+   "kind": "heading",
+   "section": "87 53 95 93 67 69 94 91 94 79 98 92 98 92 93 94 91 93",
+   "page": 27,
+   "text": "87 53 95 93 67 69 94 91 94 79 98 92 98 92 93 94 91 93"
+  },
+  {
+   "bid": "b00635",
+   "kind": "text",
+   "section": "87 53 95 93 67 69 94 91 94 79 98 92 98 92 93 94 91 93",
+   "page": 27,
+   "text": "PGD"
+  },
+  {
+   "bid": "b00636",
+   "kind": "heading",
+   "section": "98 54 92 92 75 91 89 88 86 80 97 86 96 94 91 95 91 90",
+   "page": 27,
+   "text": "98 54 92 92 75 91 89 88 86 80 97 86 96 94 91 95 91 90"
+  },
+  {
+   "bid": "b00637",
+   "kind": "text",
+   "section": "98 54 92 92 75 91 89 88 86 80 97 86 96 94 91 95 91 90",
+   "page": 27,
+   "text": "EDAC"
+  },
+  {
+   "bid": "b00638",
+   "kind": "heading",
+   "section": "97 53 92 92 74 90 88 90 86 82 97 86 96 94 93 94 92 90",
+   "page": 27,
+   "text": "97 53 92 92 74 90 88 90 86 82 97 86 96 94 93 94 92 90"
+  },
+  {
+   "bid": "b00639",
+   "kind": "text",
+   "section": "97 53 92 92 74 90 88 90 86 82 97 86 96 94 93 94 92 90",
+   "page": 27,
+   "text": "IBP"
+  },
+  {
+   "bid": "b00640",
+   "kind": "heading",
+   "section": "91 47 91 90 63 76 88 85 90 67 98 86 97 92 89 91 89 88",
+   "page": 27,
+   "text": "91 47 91 90 63 76 88 85 90 67 98 86 97 92 89 91 89 88"
+  },
+  {
+   "bid": "b00641",
+   "kind": "text",
+   "section": "91 47 91 90 63 76 88 85 90 67 98 86 97 92 89 91 89 88",
+   "page": 27,
+   "text": "CROWN-IBP"
+  },
+  {
+   "bid": "b00642",
+   "kind": "heading",
+   "section": "92 48 94 92 64 74 91 94 93 89 98 89 98 92 96 96 95 91",
+   "page": 27,
+   "text": "92 48 94 92 64 74 91 94 93 89 98 89 98 92 96 96 95 91"
+  },
+  {
+   "bid": "b00643",
+   "kind": "text",
+   "section": "92 48 94 92 64 74 91 94 93 89 98 89 98 92 96 96 95 91",
+   "page": 27,
+   "text": "SABR"
+  },
+  {
+   "bid": "b00644",
+   "kind": "heading",
+   "section": "93 48 93 92 66 82 90 96 92 91 98 87 97 92 97 94 97 90",
+   "page": 27,
+   "text": "93 48 93 92 66 82 90 96 92 91 98 87 97 92 97 94 97 90"
+  },
+  {
+   "bid": "b00645",
+   "kind": "text",
+   "section": "93 48 93 92 66 82 90 96 92 91 98 87 97 92 97 94 97 90",
+   "page": 27,
+   "text": "TAPS"
+  },
+  {
+   "bid": "b00646",
+   "kind": "heading",
+   "section": "92 49 94 92 67 80 91 95 93 92 99 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "92 49 94 92 67 80 91 95 93 92 99 89 98 93 96 95 96 92"
+  },
+  {
+   "bid": "b00647",
+   "kind": "text",
+   "section": "92 49 94 92 67 80 91 95 93 92 99 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "STAPS"
+  },
+  {
+   "bid": "b00648",
+   "kind": "heading",
+   "section": "94 49 94 92 66 82 91 97 92 93 98 88 98 94 98 95 98 91",
+   "page": 27,
+   "text": "94 49 94 92 66 82 91 97 92 93 98 88 98 94 98 95 98 91"
+  },
+  {
+   "bid": "b00649",
+   "kind": "text",
+   "section": "94 49 94 92 66 82 91 97 92 93 98 88 98 94 98 95 98 91",
+   "page": 27,
+   "text": "MTL-IBP"
+  },
+  {
+   "bid": "b00650",
+   "kind": "heading",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92"
+  },
+  {
+   "bid": "b00651",
+   "kind": "table",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "Standard | 97 | 72 | 84 | 87 | 89 | 80 | 75 | 41 | 55 | 55 | 86 | 78 | 80 | 93 | 55 | 87 | 59 | 77"
+  },
+  {
+   "bid": "b00652",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "frost"
+  },
+  {
+   "bid": "b00653",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "spatter"
+  },
+  {
+   "bid": "b00654",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "pixelate"
+  },
+  {
+   "bid": "b00655",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "contrast"
+  },
+  {
+   "bid": "b00656",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "saturate"
+  },
+  {
+   "bid": "b00657",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "glass blur"
+  },
+  {
+   "bid": "b00658",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "shot noise"
+  },
+  {
+   "bid": "b00659",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "brightness"
+  },
+  {
+   "bid": "b00660",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "zoom blur"
+  },
+  {
+   "bid": "b00661",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "motion blur"
+  },
+  {
+   "bid": "b00662",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "defocus blur"
+  },
+  {
+   "bid": "b00663",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "speckle noise"
+  },
+  {
+   "bid": "b00664",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "gaussian blur"
+  },
+  {
+   "bid": "b00665",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "impulse noise"
+  },
+  {
+   "bid": "b00666",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "gaussian noise"
+  },
+  {
+   "bid": "b00667",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "elastic transform fog"
+  },
+  {
+   "bid": "b00668",
+   "kind": "text",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "jpeg compression"
+  },
+  {
+   "bid": "b00669",
+   "kind": "caption",
+   "section": "94 49 94 92 68 83 91 95 92 91 98 89 98 93 96 95 96 92",
+   "page": 27,
+   "text": "Figure 11: Out-of-distribution generalization evaluated on CIFAR-10-C for models trained on CIFAR-10 at ϵ = 8/255 (top), ϵ = 2/255 (middle) and standard training (bottom).",
+   "label": "Figure 11"
+  }
+ ]
+}

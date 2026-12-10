@@ -1,0 +1,280 @@
+{
+  "method": "agent",
+  "tag": "robustness_run1b",
+  "started_at": "2026-12-10T11:34:35.657479+00:00",
+  "finished_at": "2026-12-10T11:35:54.644651+00:00",
+  "elapsed_seconds": 78.987,
+  "backend": "deepseek",
+  "model": "deepseek-flash",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "arguments": {
+    "input": "data/robustness/inputs.jsonl",
+    "output": "data/robustness/predictions.jsonl",
+    "top_k": 12,
+    "baseline_top_k": 0,
+    "retrieval": "expanded",
+    "skip_self_check": false,
+    "caption_top_k": 2,
+    "max_blocks": 70,
+    "max_chars": 30000,
+    "max_workers": 4,
+    "temperature": 0
+  },
+  "input_sha256": "9c02d870597bcb2e3c2ad8da095cd35dab901fdcbe9ea1918e54e631898819af",
+  "output_sha256": "1675deef97a0848063513ae1298fa38697721cf4ffa17f43da98abc609067204",
+  "audit_log": "logs\\agent_robustness_run1b_20261210T113435Z.jsonl",
+  "prompt_sha256": {
+    "baseline_system.md": "7da4985912959b463f8916949633f22feb4c21fdf3650d8ca78913b57110972e",
+    "verification_system.md": "ed08137be8fab35dc742543663daf44cb6adb06c5de017ce295f16f3d4392cdc",
+    "self_check_system.md": "32c6fe1c5d953d4ebc870c7740d3bf12de5cb396ef618994498849ff9c1a4c89"
+  },
+  "n_records": 24,
+  "usage_totals": {
+    "input_tokens": 54581,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 190335,
+    "output_tokens": 58603
+  },
+  "per_record": [
+    {
+      "instance_id": "ctbench_c01_method_coverage_paraphrase",
+      "usage": {
+        "input_tokens": 1063,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7936,
+        "output_tokens": 1172
+      },
+      "seconds": 6.582
+    },
+    {
+      "instance_id": "ctbench_c01_method_coverage_format",
+      "usage": {
+        "input_tokens": 1062,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8192,
+        "output_tokens": 1721
+      },
+      "seconds": 9.993
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified_paraphrase",
+      "usage": {
+        "input_tokens": 992,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 7956
+      },
+      "seconds": 27.308
+    },
+    {
+      "instance_id": "ctbench_c02_mnist_taps_certified_format",
+      "usage": {
+        "input_tokens": 5768,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4864,
+        "output_tokens": 8941
+      },
+      "seconds": 39.083
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction_paraphrase",
+      "usage": {
+        "input_tokens": 792,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9856,
+        "output_tokens": 3900
+      },
+      "seconds": 20.118
+    },
+    {
+      "instance_id": "ctbench_c03_relative_error_reduction_format",
+      "usage": {
+        "input_tokens": 905,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 4317
+      },
+      "seconds": 20.953
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy_paraphrase",
+      "usage": {
+        "input_tokens": 838,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 6144,
+        "output_tokens": 709
+      },
+      "seconds": 5.116
+    },
+    {
+      "instance_id": "ctbench_c04_mnist_adversarial_accuracy_format",
+      "usage": {
+        "input_tokens": 6755,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 5376,
+        "output_tokens": 9052
+      },
+      "seconds": 39.3
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes_paraphrase",
+      "usage": {
+        "input_tokens": 830,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 1321
+      },
+      "seconds": 8.198
+    },
+    {
+      "instance_id": "ctbench_c05_shared_mistakes_format",
+      "usage": {
+        "input_tokens": 809,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 1832
+      },
+      "seconds": 11.319
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds_paraphrase",
+      "usage": {
+        "input_tokens": 9673,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 384,
+        "output_tokens": 1726
+      },
+      "seconds": 10.572
+    },
+    {
+      "instance_id": "ctbench_c06_unstable_neuron_bounds_format",
+      "usage": {
+        "input_tokens": 7326,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 384,
+        "output_tokens": 3835
+      },
+      "seconds": 22.324
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage_paraphrase",
+      "usage": {
+        "input_tokens": 10235,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 384,
+        "output_tokens": 452
+      },
+      "seconds": 4.151
+    },
+    {
+      "instance_id": "oodrobust_c01_shift_coverage_format",
+      "usage": {
+        "input_tokens": 1063,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 683
+      },
+      "seconds": 4.827
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale_paraphrase",
+      "usage": {
+        "input_tokens": 468,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 7679,
+        "output_tokens": 771
+      },
+      "seconds": 6.359
+    },
+    {
+      "instance_id": "oodrobust_c02_evaluation_scale_format",
+      "usage": {
+        "input_tokens": 516,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 8704,
+        "output_tokens": 1130
+      },
+      "seconds": 7.884
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop_paraphrase",
+      "usage": {
+        "input_tokens": 572,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10240,
+        "output_tokens": 2666
+      },
+      "seconds": 14.919
+    },
+    {
+      "instance_id": "oodrobust_c03_average_robustness_drop_format",
+      "usage": {
+        "input_tokens": 649,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 11264,
+        "output_tokens": 1254
+      },
+      "seconds": 7.767
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop_paraphrase",
+      "usage": {
+        "input_tokens": 673,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9472,
+        "output_tokens": 890
+      },
+      "seconds": 7.284
+    },
+    {
+      "instance_id": "oodrobust_c04_gaussian_noise_drop_format",
+      "usage": {
+        "input_tokens": 508,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 1296
+      },
+      "seconds": 9.575
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits_paraphrase",
+      "usage": {
+        "input_tokens": 746,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9728,
+        "output_tokens": 862
+      },
+      "seconds": 5.911
+    },
+    {
+      "instance_id": "oodrobust_c05_ood_robustness_upper_limits_format",
+      "usage": {
+        "input_tokens": 846,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 661
+      },
+      "seconds": 4.99
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement_paraphrase",
+      "usage": {
+        "input_tokens": 719,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 9344,
+        "output_tokens": 636
+      },
+      "seconds": 4.884
+    },
+    {
+      "instance_id": "oodrobust_c06_prediction_agreement_format",
+      "usage": {
+        "input_tokens": 773,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 10496,
+        "output_tokens": 820
+      },
+      "seconds": 5.297
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "arms": {
+    "agent_expanded": {
+      "n": 12,
+      "verdict_correct": 11,
+      "verdict_accuracy": 0.9166666666666666,
+      "macro_f1_present_gold_classes": 0.4782608695652174,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9166666666666666,
+          "recall": 1.0,
+          "f1": 0.9565217391304348
+        },
+        "overclaimed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 27,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.9310344827586207,
+        "recall": 0.8709677419354839,
+        "f1": 0.9,
+        "exact_set_matches": 6,
+        "exact_set_accuracy": 0.5,
+        "mean_cited_blocks": 2.4166666666666665
+      },
+      "verdict_errors": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "gold": "overclaimed",
+          "predicted": "warranted"
+        }
+      ],
+      "evidence_misses": [
+        {
+          "instance_id": "ctbench_c02_mnist_taps_certified",
+          "missing": [],
+          "extra": [
+            "b00065"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "missing": [
+            "b00074"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "missing": [
+            "b00106"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c03_average_robustness_drop",
+          "missing": [
+            "b00055"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c04_gaussian_noise_drop",
+          "missing": [],
+          "extra": [
+            "b00059"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+          "missing": [
+            "b00097"
+          ],
+          "extra": []
+        }
+      ]
+    },
+    "agent_simple_retrieval": {
+      "n": 12,
+      "verdict_correct": 9,
+      "verdict_accuracy": 0.75,
+      "macro_f1_present_gold_classes": 0.4285714285714286,
+      "per_class": {
+        "warranted": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.9,
+          "recall": 0.8181818181818182,
+          "f1": 0.8571428571428572
+        },
+        "overclaimed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 14,
+        "fp": 8,
+        "fn": 17,
+        "precision": 0.6363636363636364,
+        "recall": 0.45161290322580644,
+        "f1": 0.5283018867924528,
+        "exact_set_matches": 3,
+        "exact_set_accuracy": 0.25,
+        "mean_cited_blocks": 1.8333333333333333
+      },
+      "verdict_errors": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "gold": "overclaimed",
+          "predicted": "warranted"
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "gold": "warranted",
+          "predicted": "insufficient"
+        },
+        {
+          "instance_id": "ctbench_c06_unstable_neuron_bounds",
+          "gold": "warranted",
+          "predicted": "insufficient"
+        }
+      ],
+      "evidence_misses": [
+        {
+          "instance_id": "ctbench_c01_method_coverage",
+          "missing": [
+            "b00065",
+            "b00066",
+            "b00067",
+            "b00070"
+          ],
+          "extra": [
+            "b00112",
+            "b00125",
+            "b00603"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c02_mnist_taps_certified",
+          "missing": [
+            "b00066",
+            "b00069",
+            "b00073",
+            "b00074"
+          ],
+          "extra": [
+            "b00089",
+            "b00534"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "missing": [
+            "b00074"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "missing": [
+            "b00093",
+            "b00096"
+          ],
+          "extra": [
+            "b00116"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c06_unstable_neuron_bounds",
+          "missing": [
+            "b00426",
+            "b00427",
+            "b00429"
+          ],
+          "extra": [
+            "b00057"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c01_shift_coverage",
+          "missing": [
+            "b00010"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c03_average_robustness_drop",
+          "missing": [
+            "b00055"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c04_gaussian_noise_drop",
+          "missing": [],
+          "extra": [
+            "b00059"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+          "missing": [
+            "b00097"
+          ],
+          "extra": []
+        }
+      ]
+    },
+    "agent_no_self_check_valid_drafts": {
+      "n": 12,
+      "verdict_correct": 11,
+      "verdict_accuracy": 0.9166666666666666,
+      "macro_f1_present_gold_classes": 0.4782608695652174,
+      "per_class": {
+        "warranted": {
+          "tp": 11,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9166666666666666,
+          "recall": 1.0,
+          "f1": 0.9565217391304348
+        },
+        "overclaimed": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "contradicted": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "insufficient": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "evidence_micro": {
+        "tp": 27,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.9310344827586207,
+        "recall": 0.8709677419354839,
+        "f1": 0.9,
+        "exact_set_matches": 6,
+        "exact_set_accuracy": 0.5,
+        "mean_cited_blocks": 2.4166666666666665
+      },
+      "verdict_errors": [
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "gold": "overclaimed",
+          "predicted": "warranted"
+        }
+      ],
+      "evidence_misses": [
+        {
+          "instance_id": "ctbench_c02_mnist_taps_certified",
+          "missing": [],
+          "extra": [
+            "b00065"
+          ]
+        },
+        {
+          "instance_id": "ctbench_c03_relative_error_reduction",
+          "missing": [
+            "b00074"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "ctbench_c05_shared_mistakes",
+          "missing": [
+            "b00106"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c03_average_robustness_drop",
+          "missing": [
+            "b00055"
+          ],
+          "extra": []
+        },
+        {
+          "instance_id": "oodrobust_c04_gaussian_noise_drop",
+          "missing": [],
+          "extra": [
+            "b00059"
+          ]
+        },
+        {
+          "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+          "missing": [
+            "b00097"
+          ],
+          "extra": []
+        }
+      ]
+    }
+  },
+  "self_check": {
+    "records": 12,
+    "invalid_verification_drafts": [],
+    "verdict_changes": [],
+    "evidence_changes": []
+  },
+  "retrieval": {
+    "expanded": [
+      {
+        "instance_id": "ctbench_c01_method_coverage",
+        "candidate_count": 41,
+        "candidate_chars": 3442,
+        "expanded_regions": [
+          "Table 1",
+          "Table 22"
+        ],
+        "table_caption_hits": [
+          "b00065",
+          "b00613"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c02_mnist_taps_certified",
+        "candidate_count": 42,
+        "candidate_chars": 6322,
+        "expanded_regions": [
+          "Table 14",
+          "Table 1"
+        ],
+        "table_caption_hits": [
+          "b00534",
+          "b00065"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction",
+        "candidate_count": 38,
+        "candidate_chars": 9020,
+        "expanded_regions": [
+          "Table 1",
+          "Table 2"
+        ],
+        "table_caption_hits": [
+          "b00065",
+          "b00092"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c04_mnist_adversarial_accuracy",
+        "candidate_count": 42,
+        "candidate_chars": 8596,
+        "expanded_regions": [
+          "Table 1",
+          "Table 14"
+        ],
+        "table_caption_hits": [
+          "b00065",
+          "b00534"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c05_shared_mistakes",
+        "candidate_count": 36,
+        "candidate_chars": 9635,
+        "expanded_regions": [
+          "Table 1",
+          "Table 2"
+        ],
+        "table_caption_hits": [
+          "b00065",
+          "b00092"
+        ]
+      },
+      {
+        "instance_id": "ctbench_c06_unstable_neuron_bounds",
+        "candidate_count": 22,
+        "candidate_chars": 7756,
+        "expanded_regions": [
+          "Table 5",
+          "Table 22"
+        ],
+        "table_caption_hits": [
+          "b00425",
+          "b00613"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c01_shift_coverage",
+        "candidate_count": 29,
+        "candidate_chars": 9232,
+        "expanded_regions": [
+          "Table 3",
+          "Table 10"
+        ],
+        "table_caption_hits": [
+          "b00402",
+          "b00531"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c02_evaluation_scale",
+        "candidate_count": 25,
+        "candidate_chars": 8110,
+        "expanded_regions": [
+          "Table 1",
+          "Table 3"
+        ],
+        "table_caption_hits": [
+          "b00046",
+          "b00402"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c03_average_robustness_drop",
+        "candidate_count": 31,
+        "candidate_chars": 8065,
+        "expanded_regions": [
+          "Table 2",
+          "Table 5"
+        ],
+        "table_caption_hits": [
+          "b00124",
+          "b00442"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c04_gaussian_noise_drop",
+        "candidate_count": 32,
+        "candidate_chars": 6665,
+        "expanded_regions": [
+          "Table 1",
+          "Table 2"
+        ],
+        "table_caption_hits": [
+          "b00046",
+          "b00124"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+        "candidate_count": 25,
+        "candidate_chars": 8640,
+        "expanded_regions": [
+          "Table 3",
+          "Table 5"
+        ],
+        "table_caption_hits": [
+          "b00402",
+          "b00442"
+        ]
+      },
+      {
+        "instance_id": "oodrobust_c06_prediction_agreement",
+        "candidate_count": 32,
+        "candidate_chars": 7632,
+        "expanded_regions": [
+          "Table 1",
+          "Table 2"
+        ],
+        "table_caption_hits": [
+          "b00046",
+          "b00124"
+        ]
+      }
+    ],
+    "simple": [
+      {
+        "instance_id": "ctbench_c01_method_coverage",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "ctbench_c02_mnist_taps_certified",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "ctbench_c03_relative_error_reduction",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "ctbench_c04_mnist_adversarial_accuracy",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "ctbench_c05_shared_mistakes",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "ctbench_c06_unstable_neuron_bounds",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c01_shift_coverage",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c02_evaluation_scale",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c03_average_robustness_drop",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c04_gaussian_noise_drop",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c05_ood_robustness_upper_limits",
+        "candidate_count": 12
+      },
+      {
+        "instance_id": "oodrobust_c06_prediction_agreement",
+        "candidate_count": 12
+      }
+    ]
+  },
+  "format_repairs": {
+    "main_run": 0,
+    "main_run_ids": []
+  }
+}
